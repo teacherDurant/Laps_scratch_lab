@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>變數、清單與氣泡排序｜Laps Scratch Lab</title>
+  <style>
+    :root {
+      --bg-cream: #FFFDF7;
+      --bg-card: #FFFFFF;
+      --ink: #18181B;
+      --muted: #52525B;
+      --accent-blue: #2563EB;
+      --accent-yellow: #FACC15;
+      --accent-pink: #F472B6;
+      --accent-green: #22C55E;
+      --accent-orange: #FB923C;
+      --border: 3px solid #18181B;
+      --shadow: 5px 5px 0px #18181B;
+      --shadow-sm: 3px 3px 0px #18181B;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+      background-color: var(--bg-cream);
+      background-image: radial-gradient(#D4D4D8 1.25px, transparent 1.25px);
+      background-size: 20px 20px;
+      color: var(--ink);
+      line-height: 1.55;
+    }
+
+    .wrap {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 20px 18px 56px;
+    }
+
+    .topbar {
+      background: var(--bg-card);
+      border: var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      padding: 4px 10px;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 900;
+      background: var(--accent-yellow);
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+
+    .pill.orange { background: #FFEDD5; }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(20px, 3vw, 28px);
+      font-weight: 900;
+    }
+
+    .btn {
+      appearance: none;
+      border: 2.5px solid var(--ink);
+      background: var(--bg-card);
+      color: var(--ink);
+      font-weight: 800;
+      font-size: 13px;
+      padding: 8px 13px;
+      border-radius: 10px;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn:hover { transform: translate(-1px, -1px); }
+    .btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+    .btn.primary { background: var(--accent-blue); color: #fff; }
+    .btn.green { background: var(--accent-green); }
+    .btn.yellow { background: var(--accent-yellow); }
+
+    .layout {
+      margin-top: 20px;
+      display: grid;
+      grid-template-columns: 315px 1fr 310px;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 1040px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--bg-card);
+      border: var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px;
+    }
+
+    .panel h2 {
+      margin: 0 0 12px;
+      font-size: 16px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .block-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .s-block {
+      background: #FF8C1A;
+      color: #fff;
+      border: 2.5px solid var(--ink);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-weight: 800;
+      font-size: 13px;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.12s ease, outline 0.12s ease;
+    }
+
+    .s-block.ctrl { background: #FFAB19; color: var(--ink); }
+    .s-block.var { background: #FF8C1A; }
+    .s-block.active {
+      outline: 4px solid var(--accent-yellow);
+      transform: scale(1.02);
+    }
+
+    .s-slot {
+      display: inline-block;
+      background: #fff;
+      color: var(--ink);
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      padding: 0 7px;
+      margin: 0 2px;
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .controls {
+      margin-top: 14px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    canvas {
+      width: 100%;
+      max-width: 640px;
+      aspect-ratio: 4 / 3;
+      display: block;
+      margin: 0 auto;
+      border: var(--border);
+      border-radius: 12px;
+      background: #FFFDF7;
+    }
+
+    .list-strip {
+      margin-top: 12px;
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+    }
+
+    .list-cell {
+      border: 2px solid var(--ink);
+      border-radius: 8px;
+      padding: 6px 4px;
+      text-align: center;
+      background: #FEF9C3;
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .list-cell span {
+      display: block;
+      font-size: 10px;
+      color: var(--muted);
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .metric-card {
+      border: 2.5px solid var(--ink);
+      border-radius: 10px;
+      padding: 10px;
+      background: #F4F4F5;
+    }
+
+    .metric-card.highlight { background: #DCFCE7; }
+
+    .metric-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    .metric-val {
+      font-size: 18px;
+      font-weight: 900;
+      margin-top: 2px;
+    }
+
+    .note-box {
+      background: #FFFBEB;
+      border: 2.5px solid var(--ink);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 13.5px;
+    }
+
+    .note-box ul {
+      margin: 6px 0 0;
+      padding-left: 18px;
+    }
+
+    .note-box li { margin-bottom: 5px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <div class="topbar-left">
+        <a class="btn" href="./index.html">← 回單元大廳</a>
+        <span class="pill">UNIT 05</span>
+        <h1>變數、清單與氣泡排序</h1>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn yellow" id="shuffleBtn" type="button">產生隨機清單</button>
+        <button class="btn green" id="markDoneBtn" type="button">✓ 標記本單元完成</button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <!-- 左側：Scratch 清單與變數積木 -->
+      <aside class="panel">
+        <h2>
+          <span>排序積木步驟</span>
+          <span class="pill orange" id="statusBadge">準備中</span>
+        </h2>
+
+        <div class="block-stack">
+          <div class="s-block var">
+            變數 i = <span class="s-slot" id="slot-i">1</span>（比較第 i 與第 i+1 項）
+          </div>
+          <div class="s-block ctrl" id="blk-cmp">
+            如果 ＜[第 <span class="s-slot" id="slot-i1">1</span> 項] ＞ [第 <span class="s-slot" id="slot-i2">2</span> 項]＞ 那麼
+          </div>
+          <div class="s-block var" id="blk-swap">
+            將兩項數值交換位置（小的往前排）
+          </div>
+        </div>
+
+        <div class="controls">
+          <button class="btn primary" id="stepBtn" type="button">單步比對</button>
+          <button class="btn green" id="playBtn" type="button">自動排序</button>
+          <button class="btn" id="resetBtn" type="button">重設數列</button>
+        </div>
+
+        <p style="margin:12px 0 0; font-size:12.5px; color:var(--muted);">
+          💡 提示：氣泡排序會讓較大的數值像氣泡一樣慢慢往右浮到正確位置！
+        </p>
+      </aside>
+
+      <!-- 中間：長條圖舞台 + Scratch 清單格子 -->
+      <main class="panel">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <span style="font-weight:900; font-size:14px;">舞台畫布（黃色＝正在比對的相鄰兩項，綠色＝已完成排序）</span>
+          <span style="font-size:12.5px; font-weight:800;" id="actionText">點擊「單步比對」或「自動排序」</span>
+        </div>
+
+        <canvas id="sortCanvas" width="640" height="420"></canvas>
+
+        <div class="list-strip" id="listStrip"></div>
+      </main>
+
+      <!-- 右側：排序統計與原理 -->
+      <aside class="panel">
+        <h2><span>排序統計與變數</span></h2>
+
+        <div class="metrics">
+          <div class="metric-card">
+            <div class="metric-label">比對次數</div>
+            <div class="metric-val" id="m-comp">0</div>
+          </div>
+          <div class="metric-card highlight">
+            <div class="metric-label">交換次數</div>
+            <div class="metric-val" id="m-swap">0</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">目前索引 i</div>
+            <div class="metric-val" id="m-idx">1 / 5</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">排序狀態</div>
+            <div class="metric-val" id="m-done">未完成</div>
+          </div>
+        </div>
+
+        <div class="note-box">
+          <strong>原理小筆記</strong>
+          <ul>
+            <li><strong>清單就是一排格子</strong>：Scratch 清單能把很多數字放在同一個名稱下，用「第幾項」讀取或修改。</li>
+            <li><strong>變數當作索引</strong>：用變數 <code>i</code> 控制目前比對到第幾格，就能在迴圈裡走訪整個清單。</li>
+            <li><strong>相鄰比對與交換</strong>：每次看相鄰兩項，若左邊比右邊大就交換，一輪下來最大的數會跑到最右邊。</li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "laps_scratch_lab_completed_v1";
+    const UNIT_ID = "list-bubble-sort";
+
+    const INITIAL_LIST = [68, 32, 85, 24, 55, 40];
+    const canvas = document.getElementById("sortCanvas");
+    const ctx = canvas.getContext("2d");
+
+    const state = {
+      arr: [...INITIAL_LIST],
+      i: 0,
+      pass: 0,
+      compCount: 0,
+      swapCount: 0,
+      lastSwapped: false,
+      sorted: false,
+      playing: false,
+      actionMsg: "點擊「單步比對」或「自動排序」"
+    };
+
+    function randomizeList() {
+      const next = [];
+      for (let k = 0; k < 6; k++) {
+        next.push(18 + Math.floor(Math.random() * 75));
+      }
+      state.arr = next;
+      resetSortState("已產生新的隨機清單");
+    }
+
+    function resetSortState(msg = "已重設為初始數列") {
+      stopPlay();
+      state.i = 0;
+      state.pass = 0;
+      state.compCount = 0;
+      state.swapCount = 0;
+      state.lastSwapped = false;
+      state.sorted = false;
+      state.actionMsg = msg;
+      renderAll();
+    }
+
+    function stepSort() {
+      if (state.sorted) {
+        state.actionMsg = "清單已經全部由小到大排好了！";
+        renderAll();
+        return;
+      }
+
+      const n = state.arr.length;
+      const limit = n - 1 - state.pass;
+
+      if (limit <= 0) {
+        state.sorted = true;
+        state.actionMsg = "排序完成！所有數字都已就定位。";
+        renderAll();
+        return;
+      }
+
+      state.compCount += 1;
+      const a = state.arr[state.i];
+      const b = state.arr[state.i + 1];
+
+      if (a > b) {
+        state.arr[state.i] = b;
+        state.arr[state.i + 1] = a;
+        state.swapCount += 1;
+        state.lastSwapped = true;
+        state.actionMsg = `第 ${state.i + 1} 項 (${a}) ＞ 第 ${state.i + 2} 項 (${b}) → 交換！`;
+      } else {
+        state.lastSwapped = false;
+        state.actionMsg = `第 ${state.i + 1} 項 (${a}) ≤ 第 ${state.i + 2} 項 (${b}) → 不交換`;
+      }
+
+      state.i += 1;
+      if (state.i >= limit) {
+        state.i = 0;
+        state.pass += 1;
+        if (state.pass >= n - 1) {
+          state.sorted = true;
+          state.actionMsg = "排序完成！所有數字都已由小到大排好。";
+        }
+      }
+
+      renderAll();
+    }
+
+    function syncUI() {
+      const displayIdx = Math.min(state.i + 1, state.arr.length - 1);
+      document.getElementById("slot-i").textContent = displayIdx;
+      document.getElementById("slot-i1").textContent = displayIdx;
+      document.getElementById("slot-i2").textContent = displayIdx + 1;
+
+      document.getElementById("statusBadge").textContent = state.sorted ? "已完成" : `第 ${state.pass + 1} 輪`;
+      document.getElementById("blk-cmp").classList.toggle("active", !state.sorted && state.compCount > 0);
+      document.getElementById("blk-swap").classList.toggle("active", state.lastSwapped);
+
+      document.getElementById("actionText").textContent = state.actionMsg;
+      document.getElementById("m-comp").textContent = `${state.compCount}`;
+      document.getElementById("m-swap").textContent = `${state.swapCount}`;
+      document.getElementById("m-idx").textContent = state.sorted ? "完成" : `${displayIdx} / ${state.arr.length - 1}`;
+      document.getElementById("m-done").textContent = state.sorted ? "已排序" : "進行中";
+
+      const strip = document.getElementById("listStrip");
+      strip.innerHTML = state.arr
+        .map(
+          (val, idx) => `
+          <div class="list-cell">
+            <span>第 ${idx + 1} 項</span>
+            ${val}
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    function drawBars() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      const n = state.arr.length;
+      const gap = 18;
+      const totalGap = gap * (n + 1);
+      const barW = (canvas.width - totalGap) / n;
+      const maxVal = 100;
+      const baseY = canvas.height - 46;
+      const maxBarH = canvas.height - 105;
+
+      const sortedStartIdx = state.sorted ? 0 : state.arr.length - state.pass;
+
+      state.arr.forEach((val, idx) => {
+        const h = Math.max(24, (val / maxVal) * maxBarH);
+        const x = gap + idx * (barW + gap);
+        const y = baseY - h;
+
+        let fill = "#93C5FD";
+        if (state.sorted || idx >= sortedStartIdx) {
+          fill = "#22C55E";
+        } else if (!state.sorted && (idx === state.i || idx === state.i + 1)) {
+          fill = "#FACC15";
+        }
+
+        ctx.save();
+        ctx.fillStyle = fill;
+        ctx.strokeStyle = "#18181B";
+        ctx.lineWidth = 3;
+        ctx.fillRect(x, y, barW, h);
+        ctx.strokeRect(x, y, barW, h);
+
+        ctx.fillStyle = "#18181B";
+        ctx.font = "bold 15px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(String(val), x + barW / 2, y - 8);
+
+        ctx.font = "bold 12px sans-serif";
+        ctx.fillText(`#${idx + 1}`, x + barW / 2, baseY + 22);
+        ctx.restore();
+      });
+    }
+
+    function renderAll() {
+      syncUI();
+      drawBars();
+    }
+
+    let playTimer = null;
+    function stopPlay() {
+      state.playing = false;
+      document.getElementById("playBtn").textContent = "自動排序";
+      if (playTimer) {
+        clearInterval(playTimer);
+        playTimer = null;
+      }
+    }
+
+    document.getElementById("stepBtn").addEventListener("click", () => {
+      stopPlay();
+      stepSort();
+    });
+
+    document.getElementById("playBtn").addEventListener("click", () => {
+      if (state.playing) {
+        stopPlay();
+      } else {
+        if (state.sorted) resetSortState("重新開始排序");
+        state.playing = true;
+        document.getElementById("playBtn").textContent = "暫停";
+        playTimer = setInterval(() => {
+          if (!state.sorted) {
+            stepSort();
+          } else {
+            stopPlay();
+          }
+        }, 420);
+      }
+    });
+
+    document.getElementById("shuffleBtn").addEventListener("click", randomizeList);
+    document.getElementById("resetBtn").addEventListener("click", () => resetSortState("已重設為初始數列"));
+
+    document.getElementById("markDoneBtn").addEventListener("click", () => {
+      try {
+        const list = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+        const set = new Set(Array.isArray(list) ? list : []);
+        set.add(UNIT_ID);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify([...set]));
+        alert("已記錄「變數、清單與氣泡排序」完成！");
+      } catch {
+        alert("已完成本單元體驗！");
+      }
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
