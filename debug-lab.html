@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UNIT 11｜除 Bug 實戰診斷工坊｜Laps Scratch Lab</title>
+  <style>
+    :root {
+      --bg-cream: #FFFDF7;
+      --bg-card: #FFFFFF;
+      --ink: #18181B;
+      --muted: #52525B;
+      --accent-blue: #2563EB;
+      --accent-yellow: #FACC15;
+      --accent-pink: #F472B6;
+      --accent-green: #22C55E;
+      --accent-orange: #FB923C;
+      --border: 3px solid #18181B;
+      --shadow: 5px 5px 0px #18181B;
+      --shadow-sm: 3px 3px 0px #18181B;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+      background-color: var(--bg-cream);
+      background-image: radial-gradient(#D4D4D8 1.25px, transparent 1.25px);
+      background-size: 20px 20px;
+      color: var(--ink);
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 24px 20px 64px;
+    }
+
+    .topbar {
+      background: var(--bg-card);
+      border: var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .logo-box {
+      width: 56px;
+      height: 56px;
+      border: var(--border);
+      border-radius: 12px;
+      background: var(--accent-yellow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .logo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #FFFFFF;
+      padding: 4px;
+    }
+
+    .logo-fallback {
+      font-weight: 900;
+      font-size: 13px;
+      line-height: 1.1;
+      text-align: center;
+    }
+
+    .pill {
+      padding: 4px 10px;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 900;
+      background: var(--accent-yellow);
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+
+    .pill.blue { background: #DBEAFE; }
+    .pill.pink { background: var(--accent-pink); }
+    .pill.green { background: var(--accent-green); }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(20px, 3.2vw, 30px);
+      font-weight: 900;
+    }
+
+    .btn {
+      appearance: none;
+      border: 2.5px solid var(--ink);
+      background: var(--bg-card);
+      color: var(--ink);
+      font-weight: 800;
+      font-size: 13.5px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.08s ease, background 0.15s ease;
+    }
+
+    .btn:hover { transform: translate(-1px, -1px); }
+    .btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+    .btn.active { background: var(--accent-yellow); }
+    .btn.primary { background: var(--accent-blue); color: #FFFFFF; }
+    .btn.green { background: var(--accent-green); }
+
+    .layout-grid {
+      margin-top: 22px;
+      display: grid;
+      grid-template-columns: 1.18fr 0.82fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .layout-grid { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--bg-card);
+      border: var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
+    .panel h2 {
+      margin: 0 0 10px;
+      font-size: 19px;
+      font-weight: 900;
+    }
+
+    .panel p {
+      margin: 0 0 12px;
+      color: var(--muted);
+      font-size: 14.5px;
+    }
+
+    .case-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .sim-box {
+      background: #FFFBEB;
+      border: 2.5px solid var(--ink);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .sim-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .sim-header h3 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 900;
+    }
+
+    .mode-badge {
+      font-size: 12px;
+      font-weight: 900;
+      padding: 3px 10px;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      background: #FEE2E2;
+    }
+
+    .mode-badge.fixed { background: #DCFCE7; }
+
+    canvas {
+      width: 100%;
+      max-width: 560px;
+      aspect-ratio: 16 / 9;
+      display: block;
+      margin: 10px auto 12px;
+      border: 2.5px solid var(--ink);
+      border-radius: 10px;
+      background: #FFFFFF;
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .diag-card {
+      background: #FFFFFF;
+      border: 2px solid var(--ink);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 13.5px;
+    }
+
+    .diag-card div { margin-bottom: 6px; }
+    .diag-card div:last-child { margin-bottom: 0; }
+
+    .habit-card {
+      border: 2px solid var(--ink);
+      border-radius: 10px;
+      padding: 12px;
+      background: #FFFDF7;
+      margin-bottom: 10px;
+    }
+
+    .habit-card strong {
+      display: block;
+      font-size: 14.5px;
+      margin-bottom: 4px;
+    }
+
+    .habit-card span {
+      font-size: 13px;
+      color: var(--muted);
+      display: block;
+    }
+
+    .site-footer {
+      margin-top: 28px;
+      background: var(--bg-card);
+      border: var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      padding: 16px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .site-footer strong { color: var(--ink); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="logo-box" id="logoBox">
+          <span class="logo-fallback">龍安<br/>國小</span>
+        </div>
+        <div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:4px;">
+            <span class="pill">UNIT 11</span>
+            <span class="pill blue">邏輯與迴圈</span>
+            <span class="pill pink">除 Bug 實戰</span>
+          </div>
+          <h1>除 Bug 實戰診斷工坊</h1>
+        </div>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <a class="btn" href="./motion-engine-lab.html">← UNIT 10 運動引擎</a>
+        <a class="btn" href="./index.html">回 Scratch 工坊首頁</a>
+      </div>
+    </header>
+
+    <div class="layout-grid">
+      <!-- 左側：互動除錯模擬器 -->
+      <section class="panel">
+        <h2>🩺 互動 Bug 診斷與修復模擬</h2>
+        <p>先觀察「有 Bug 狀態」下發生的異常現象，再切換成「已修復狀態」，看看正確的邏輯如何解決問題：</p>
+
+        <div class="case-tabs" id="caseTabs">
+          <button class="btn active" type="button" data-case="0">1. 忘記初始化歸零</button>
+          <button class="btn" type="button" data-case="1">2. 迴圈放錯位置</button>
+          <button class="btn" type="button" data-case="2">3. 條件判斷寫反</button>
+          <button class="btn" type="button" data-case="3">4. 分身未刪除累積</button>
+        </div>
+
+        <div class="sim-box">
+          <div class="sim-header">
+            <h3 id="caseTitle"></h3>
+            <span class="mode-badge" id="modeBadge">⚠️ 有 Bug 狀態</span>
+          </div>
+          <p id="caseDesc" style="margin:0 0 8px; color:var(--ink); font-size:14px;"></p>
+
+          <canvas id="bugCanvas" width="480" height="270"></canvas>
+
+          <div class="controls-row">
+            <button class="btn green" id="toggleFixBtn" type="button">🔧 套用修復</button>
+            <button class="btn primary" id="runSimBtn" type="button">▶ 模擬綠旗執行</button>
+          </div>
+
+          <div class="diag-card" id="diagCard"></div>
+        </div>
+      </section>
+
+      <!-- 右側：除錯好習慣 -->
+      <div>
+        <section class="panel">
+          <h2>🔍 學生最常遇到的四種 Bug</h2>
+
+          <div class="habit-card">
+            <strong>1. 忘記「綠旗初始化」</strong>
+            <span>上一局的分數、位置或隱藏狀態沒重設，新的一局一按綠旗就接著亂跳。</span>
+          </div>
+
+          <div class="habit-card">
+            <strong>2. 把「只該做一次」的積木放進重複迴圈</strong>
+            <span>例如在迴圈裡一直「設為 0」或一直「定位到起點」，導致角色動不了或分數永遠是 0。</span>
+          </div>
+
+          <div class="habit-card">
+            <strong>3. 條件判斷寫反（＞ 與 ＜ 顛倒）</strong>
+            <span>想寫「碰到邊界就反彈」或「血量小於等於 0 結束」，卻寫成相反條件。</span>
+          </div>
+
+          <div class="habit-card">
+            <strong>4. 分身離開舞台卻沒「刪除分身」</strong>
+            <span>子彈或雨滴一直生出來卻沒刪除，累積到上限後就再也生不出新分身了。</span>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <footer class="site-footer">
+      <div><strong>龍安國小</strong>｜UNIT 11 除 Bug 實戰診斷工坊</div>
+      <div>創作者：<strong>龍安資訊黃詠澂老師</strong></div>
+    </footer>
+  </div>
+
+  <script>
+    const SCHOOL_LOGO_URL = "./longan-logo.png";
+
+    const CASES = [
+      {
+        title: "案例一：重玩時分數沒有歸零",
+        desc: "上一局得了 35 分，按下綠旗重新開始，卻沒有把「分數」設回 0。",
+        bugSymptom: "按綠旗開始新的一局，分數依然停留在上一局的 35 分。",
+        fixMethod: "在「當綠旗被點擊」的最上方加上「將 分數 設為 0」。",
+        bugScore: 35,
+        fixedScore: 0
+      },
+      {
+        title: "案例二：角色被困在起點動不了",
+        desc: "把「定位到起點 x:-160 y:0」誤放進「重複無限次」移動迴圈裡。",
+        bugSymptom: "角色每走一步就被拉回起點，看起來像在原地抖動。",
+        fixMethod: "把「定位到起點」移到「重複無限次」外面，只在開始時執行一次。",
+        bugX: 60,
+        fixedX: 290
+      },
+      {
+        title: "案例三：碰到終點卻判定失敗",
+        desc: "關卡條件寫成「如果＜沒有碰到終點＞就顯示過關」，導致還沒到終點就過關或相反。",
+        bugSymptom: "角色還在起點就跳出「過關」提示，條件邏輯與題意相反。",
+        fixMethod: "改為正確條件「如果＜碰到終點旗幟＞那麼顯示過關」。",
+        bugReached: false,
+        fixedReached: true
+      },
+      {
+        title: "案例四：分身沒有刪除導致卡住",
+        desc: "發射的子彈或掉落物碰到邊緣後沒有執行「刪除這份分身」，分身數量一路暴增。",
+        bugSymptom: "畫面上堆滿沒清掉的分身（例如 120 個），後續新分身無法正常生成。",
+        fixMethod: "在分身碰到邊緣或完成任務後，加上「刪除這份分身」。",
+        bugClones: 120,
+        fixedClones: 4
+      }
+    ];
+
+    let caseIdx = 0;
+    let isFixed = false;
+
+    const canvas = document.getElementById("bugCanvas");
+    const ctx = canvas.getContext("2d");
+
+    function initLogo() {
+      const box = document.getElementById("logoBox");
+      if (!box || !SCHOOL_LOGO_URL) return;
+      const img = document.createElement("img");
+      img.src = SCHOOL_LOGO_URL;
+      img.alt = "龍安國小 LOGO";
+      img.onerror = () => img.remove();
+      box.innerHTML = "";
+      box.appendChild(img);
+    }
+
+    function drawSim() {
+      const c = CASES[caseIdx];
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      ctx.fillStyle = isFixed ? "#F0FDF4" : "#FEF2F2";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.strokeStyle = "#18181B";
+      ctx.lineWidth = 2.5;
+      ctx.strokeRect(10, 10, canvas.width - 20, canvas.height - 20);
+
+      ctx.fillStyle = "#18181B";
+      ctx.font = "bold 15px sans-serif";
+
+      if (caseIdx === 0) {
+        const s = isFixed ? c.fixedScore : c.bugScore;
+        ctx.fillText(`目前分數：${s} 分`, 36, 65);
+        ctx.fillStyle = isFixed ? "#22C55E" : "#FB923C";
+        ctx.fillRect(36, 95, Math.min(380, s * 8 + 40), 38);
+        ctx.strokeRect(36, 95, Math.min(380, s * 8 + 40), 38);
+        ctx.fillStyle = "#18181B";
+        ctx.font = "bold 13px sans-serif";
+        ctx.fillText(isFixed ? "新局開始：分數已正確歸零！" : "注意：新局開始卻保留上一局分數！", 36, 165);
+      } else if (caseIdx === 1) {
+        const px = isFixed ? c.fixedX : c.bugX;
+        ctx.fillStyle = "#DBEAFE";
+        ctx.fillRect(380, 75, 48, 80);
+        ctx.strokeRect(380, 75, 48, 80);
+        ctx.fillStyle = "#18181B";
+        ctx.font = "bold 12px sans-serif";
+        ctx.fillText("終點", 392, 120);
+
+        ctx.fillStyle = "#FB923C";
+        ctx.fillRect(px, 95, 36, 36);
+        ctx.strokeRect(px, 95, 36, 36);
+        ctx.fillStyle = "#18181B";
+        ctx.font = "bold 13px sans-serif";
+        ctx.fillText(isFixed ? "角色順利往前移動！" : "角色被迴圈拉回起點卡住！", 36, 185);
+      } else if (caseIdx === 2) {
+        const reached = isFixed ? c.fixedReached : c.bugReached;
+        ctx.fillStyle = "#FACC15";
+        ctx.fillRect(375, 70, 52, 85);
+        ctx.strokeRect(375, 70, 52, 85);
+        ctx.fillStyle = "#18181B";
+        ctx.font = "bold 12px sans-serif";
+        ctx.fillText("終點區", 382, 118);
+
+        const rx = reached ? 340 : 60;
+        ctx.fillStyle = "#2563EB";
+        ctx.fillRect(rx, 95, 36, 36);
+        ctx.strokeRect(rx, 95, 36, 36);
+
+        ctx.fillStyle = "#18181B";
+        ctx.font = "bold 13px sans-serif";
+        ctx.fillText(
+          isFixed ? "碰到終點區 → 正常判定過關！" : "還在起點卻誤判過關 → 條件寫反了！",
+          36,
+          185
+        );
+      } else if (caseIdx === 3) {
+        const count = isFixed ? c.fixedClones : c.bugClones;
+        ctx.fillText(`目前場上分身數量：${count} 個`, 36, 55);
+        const dots = isFixed ? 4 : 18;
+        for (let i = 0; i < dots; i++) {
+          const dx = 45 + (i % 6) * 62;
+          const dy = 80 + Math.floor(i / 6) * 34;
+          ctx.beginPath();
+          ctx.arc(dx, dy, 10, 0, Math.PI * 2);
+          ctx.fillStyle = isFixed ? "#22C55E" : "#F472B6";
+          ctx.fill();
+          ctx.stroke();
+        }
+        ctx.fillStyle = "#18181B";
+        ctx.font = "bold 13px sans-serif";
+        ctx.fillText(
+          isFixed ? "分身用完即刪除 → 數量維持精簡！" : "分身沒刪除 → 累積過多容易卡頓或達上限！",
+          36,
+          215
+        );
+      }
+    }
+
+    function renderCase() {
+      const c = CASES[caseIdx];
+      document.getElementById("caseTitle").textContent = c.title;
+      document.getElementById("caseDesc").textContent = c.desc;
+
+      const badge = document.getElementById("modeBadge");
+      badge.textContent = isFixed ? "✓ 已修復狀態" : "⚠️ 有 Bug 狀態";
+      badge.classList.toggle("fixed", isFixed);
+
+      const fixBtn = document.getElementById("toggleFixBtn");
+      fixBtn.textContent = isFixed ? "⚠️ 切回有 Bug 狀態" : "🔧 套用修復";
+
+      document.getElementById("diagCard").innerHTML = `
+        <div><strong>現象診斷：</strong>${c.bugSymptom}</div>
+        <div><strong>修復做法：</strong>${c.fixMethod}</div>
+      `;
+
+      drawSim();
+    }
+
+    document.getElementById("caseTabs").addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-case]");
+      if (!btn) return;
+      caseIdx = Number(btn.dataset.case);
+      isFixed = false;
+      document.querySelectorAll("#caseTabs .btn").forEach((b) => b.classList.toggle("active", b === btn));
+      renderCase();
+    });
+
+    document.getElementById("toggleFixBtn").addEventListener("click", () => {
+      isFixed = !isFixed;
+      renderCase();
+    });
+
+    document.getElementById("runSimBtn").addEventListener("click", () => {
+      drawSim();
+    });
+
+    initLogo();
+    renderCase();
+  </script>
+</body>
+</html>
