@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>重複迴圈與正多邊形｜Laps Scratch Lab</title>
+  <style>
+    :root {
+      --bg-cream: #FFFDF7;
+      --bg-card: #FFFFFF;
+      --ink: #18181B;
+      --muted: #52525B;
+      --accent-blue: #2563EB;
+      --accent-yellow: #FACC15;
+      --accent-pink: #F472B6;
+      --accent-green: #22C55E;
+      --accent-orange: #FB923C;
+      --accent-purple: #8B5CF6;
+      --border: 3px solid #18181B;
+      --shadow: 5px 5px 0px #18181B;
+      --shadow-sm: 3px 3px 0px #18181B;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+      background-color: var(--bg-cream);
+      background-image: radial-gradient(#D4D4D8 1.25px, transparent 1.25px);
+      background-size: 20px 20px;
+      color: var(--ink);
+      line-height: 1.55;
+    }
+
+    .wrap {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 20px 18px 56px;
+    }
+
+    .topbar {
+      background: var(--bg-card);
+      border: var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      padding: 4px 10px;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 900;
+      background: var(--accent-yellow);
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+
+    .pill.purple { background: #EDE9FE; }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(20px, 3vw, 28px);
+      font-weight: 900;
+    }
+
+    .btn {
+      appearance: none;
+      border: 2.5px solid var(--ink);
+      background: var(--bg-card);
+      color: var(--ink);
+      font-weight: 800;
+      font-size: 13px;
+      padding: 8px 13px;
+      border-radius: 10px;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn:hover { transform: translate(-1px, -1px); }
+    .btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+    .btn.primary { background: var(--accent-blue); color: #fff; }
+    .btn.green { background: var(--accent-green); }
+    .btn.yellow { background: var(--accent-yellow); }
+
+    .layout {
+      margin-top: 20px;
+      display: grid;
+      grid-template-columns: 310px 1fr 310px;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 1040px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--bg-card);
+      border: var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px;
+    }
+
+    .panel h2 {
+      margin: 0 0 12px;
+      font-size: 16px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Scratch 積木樣式 */
+    .block-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .s-block {
+      background: #FFAB19;
+      color: var(--ink);
+      border: 2.5px solid var(--ink);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-weight: 800;
+      font-size: 13.5px;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.12s ease, outline 0.12s ease;
+    }
+
+    .s-block.motion {
+      background: #4C97FF;
+      color: #fff;
+      margin-left: 14px;
+    }
+
+    .s-block.pen {
+      background: #0FBD8C;
+      color: #fff;
+    }
+
+    .s-block.active {
+      outline: 4px solid var(--accent-yellow);
+      transform: scale(1.02);
+    }
+
+    .s-slot {
+      display: inline-block;
+      background: #fff;
+      color: var(--ink);
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      padding: 0 8px;
+      margin: 0 2px;
+      font-size: 12.5px;
+      font-weight: 900;
+    }
+
+    .controls {
+      margin-top: 14px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .stage-box {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .stage-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    canvas {
+      width: 100%;
+      max-width: 640px;
+      aspect-ratio: 4 / 3;
+      display: block;
+      margin: 0 auto;
+      border: var(--border);
+      border-radius: 12px;
+      background: #FFFDF7;
+    }
+
+    .sliders {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      background: #FEF9C3;
+      border: 2.5px solid var(--ink);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .slider-item label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent-blue);
+      cursor: pointer;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .metric-card {
+      border: 2.5px solid var(--ink);
+      border-radius: 10px;
+      padding: 10px;
+      background: #F4F4F5;
+    }
+
+    .metric-card.highlight { background: #DCFCE7; }
+
+    .metric-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    .metric-val {
+      font-size: 19px;
+      font-weight: 900;
+      margin-top: 2px;
+    }
+
+    .note-box {
+      background: #FFFBEB;
+      border: 2.5px solid var(--ink);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 13.5px;
+    }
+
+    .note-box ul {
+      margin: 6px 0 0;
+      padding-left: 18px;
+    }
+
+    .note-box li { margin-bottom: 5px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <div class="topbar-left">
+        <a class="btn" href="./index.html">← 回單元大廳</a>
+        <span class="pill">UNIT 03</span>
+        <h1>重複迴圈與正多邊形</h1>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn yellow" id="presetCircleBtn" type="button">快速切換：36 邊形（像圓形！）</button>
+        <button class="btn green" id="markDoneBtn" type="button">✓ 標記本單元完成</button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <!-- 左側：Scratch 迴圈積木 -->
+      <aside class="panel">
+        <h2>
+          <span>迴圈積木區</span>
+          <span class="pill purple" id="iterBadge">已完成 0/4 邊</span>
+        </h2>
+
+        <div class="block-stack">
+          <div class="s-block pen">全部清除・落筆</div>
+          <div class="s-block" id="blk-loop">
+            重複 <span class="s-slot" id="slot-sides">4</span> 次
+          </div>
+          <div class="s-block motion" id="blk-move">
+            移動 <span class="s-slot" id="slot-len">90</span> 點
+          </div>
+          <div class="s-block motion" id="blk-turn">
+            右轉 <span class="s-slot" id="slot-ext">90</span> 度（360 ÷ <span id="slot-n2">4</span>）
+          </div>
+        </div>
+
+        <div class="controls">
+          <button class="btn primary" id="stepBtn" type="button">畫下一邊</button>
+          <button class="btn green" id="playBtn" type="button">自動繪製</button>
+          <button class="btn" id="resetBtn" type="button">重設</button>
+        </div>
+
+        <p style="margin:12px 0 0; font-size:12.5px; color:var(--muted);">
+          💡 提示：按「畫下一邊」可以一步步看角色走完每一條邊並轉外角；拉動「邊數」看看邊數變多時會發生什麼事！
+        </p>
+      </aside>
+
+      <!-- 中間：舞台畫布 -->
+      <main class="panel stage-box">
+        <div class="stage-toolbar">
+          <span style="font-weight:900; font-size:14px;">舞台畫布（觀察重複執行與外角轉向）</span>
+          <label style="font-size:13px; font-weight:800; cursor:pointer;">
+            <input type="checkbox" id="showExtChk" checked /> 顯示外角轉向弧線
+          </label>
+        </div>
+
+        <canvas id="polyCanvas" width="640" height="480"></canvas>
+
+        <div class="sliders">
+          <div class="slider-item">
+            <label><span>正多邊形邊數 (n)</span><span id="val-sides">4 邊</span></label>
+            <input type="range" id="range-sides" min="3" max="36" step="1" value="4" />
+          </div>
+          <div class="slider-item">
+            <label><span>每邊長度</span><span id="val-len">90 點</span></label>
+            <input type="range" id="range-len" min="25" max="140" step="5" value="90" />
+          </div>
+        </div>
+      </main>
+
+      <!-- 右側：數值與原理 -->
+      <aside class="panel">
+        <h2><span>幾何與迴圈數值</span></h2>
+
+        <div class="metrics">
+          <div class="metric-card">
+            <div class="metric-label">邊數 / 迴圈次數</div>
+            <div class="metric-val" id="m-sides">4 次</div>
+          </div>
+          <div class="metric-card highlight">
+            <div class="metric-label">每次右轉外角</div>
+            <div class="metric-val" id="m-ext">90.0°</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">正多邊形內角</div>
+            <div class="metric-val" id="m-int">90.0°</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">總轉向角度</div>
+            <div class="metric-val" id="m-total">360°</div>
+          </div>
+        </div>
+
+        <div class="note-box">
+          <strong>原理小筆記</strong>
+          <ul>
+            <li><strong>外角總和是 360°</strong>：走完封閉正多邊形一圈剛好轉 360°，所以每次右轉角度是 <code>360 ÷ 邊數</code>。</li>
+            <li><strong>邊數越多越像圓</strong>：當邊數增加、每邊變短時，正多邊形會越來越接近圓形。</li>
+            <li><strong>重複積木省力氣</strong>：把「移動 + 轉彎」放進重複積木，就不用複製貼上好幾段相同指令。</li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "laps_scratch_lab_completed_v1";
+    const UNIT_ID = "loops-polygon";
+
+    const state = {
+      sides: 4,
+      sideLen: 90,
+      drawnEdges: 0, // 已畫完幾條邊（0 ~ sides）
+      showExt: true,
+      playing: false
+    };
+
+    const canvas = document.getElementById("polyCanvas");
+    const ctx = canvas.getContext("2d");
+
+    function getExtAngle() {
+      return 360 / state.sides;
+    }
+
+    function getIntAngle() {
+      return 180 - getExtAngle();
+    }
+
+    // 計算正 n 邊形頂點（置中於畫布）
+    function getVertices() {
+      const extRad = (getExtAngle() * Math.PI) / 180;
+      const pts = [{ x: 0, y: 0 }];
+      let x = 0;
+      let y = 0;
+      let heading = 0; // 0 = 向右（弧度）
+
+      for (let i = 0; i < state.sides; i++) {
+        x += Math.cos(heading) * state.sideLen;
+        y += Math.sin(heading) * state.sideLen;
+        pts.push({ x, y });
+        heading += extRad;
+      }
+
+      // 計算包圍盒並置中
+      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      for (const p of pts) {
+        if (p.x < minX) minX = p.x;
+        if (p.x > maxX) maxX = p.x;
+        if (p.y < minY) minY = p.y;
+        if (p.y > maxY) maxY = p.y;
+      }
+
+      const cx = canvas.width / 2 - (minX + maxX) / 2;
+      const cy = canvas.height / 2 - (minY + maxY) / 2;
+
+      return pts.map((p) => ({ x: p.x + cx, y: p.y + cy }));
+    }
+
+    function syncUI() {
+      const ext = getExtAngle();
+      const intDeg = getIntAngle();
+
+      document.getElementById("range-sides").value = state.sides;
+      document.getElementById("range-len").value = state.sideLen;
+
+      document.getElementById("val-sides").textContent = `${state.sides} 邊`;
+      document.getElementById("val-len").textContent = `${state.sideLen} 點`;
+
+      document.getElementById("slot-sides").textContent = state.sides;
+      document.getElementById("slot-len").textContent = state.sideLen;
+      document.getElementById("slot-ext").textContent = Number.isInteger(ext) ? ext : ext.toFixed(1);
+      document.getElementById("slot-n2").textContent = state.sides;
+
+      document.getElementById("iterBadge").textContent = `已完成 ${state.drawnEdges}/${state.sides} 邊`;
+      document.getElementById("blk-loop").classList.toggle("active", state.drawnEdges > 0 && state.drawnEdges < state.sides);
+      document.getElementById("blk-move").classList.toggle("active", state.drawnEdges > 0);
+      document.getElementById("blk-turn").classList.toggle("active", state.drawnEdges > 0);
+
+      document.getElementById("m-sides").textContent = `${state.sides} 次`;
+      document.getElementById("m-ext").textContent = `${ext.toFixed(1)}°`;
+      document.getElementById("m-int").textContent = `${intDeg.toFixed(1)}°`;
+      document.getElementById("m-total").textContent = "360°";
+    }
+
+    function drawCanvas() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // 淡格線
+      ctx.save();
+      ctx.strokeStyle = "#F4F4F5";
+      ctx.lineWidth = 1;
+      for (let x = 0; x <= canvas.width; x += 40) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, canvas.height);
+        ctx.stroke();
+      }
+      for (let y = 0; y <= canvas.height; y += 40) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(canvas.width, y);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      const verts = getVertices();
+      if (verts.length < 2) return;
+
+      // 完整輪廓虛線預覽
+      ctx.save();
+      ctx.strokeStyle = "#D4D4D8";
+      ctx.lineWidth = 2;
+      ctx.setLineDash([6, 6]);
+      ctx.beginPath();
+      ctx.moveTo(verts[0].x, verts[0].y);
+      for (let i = 1; i < verts.length; i++) {
+        ctx.lineTo(verts[i].x, verts[i].y);
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+
+      // 已畫出的邊
+      if (state.drawnEdges > 0) {
+        ctx.save();
+        ctx.strokeStyle = "#2563EB";
+        ctx.lineWidth = 4;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.beginPath();
+        ctx.moveTo(verts[0].x, verts[0].y);
+        for (let i = 1; i <= state.drawnEdges; i++) {
+          ctx.lineTo(verts[i].x, verts[i].y);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 頂點與外角弧線
+      const extRad = (getExtAngle() * Math.PI) / 180;
+      for (let i = 0; i <= state.drawnEdges; i++) {
+        const p = verts[i];
+        ctx.save();
+        ctx.fillStyle = i === state.drawnEdges ? "#FACC15" : "#22C55E";
+        ctx.strokeStyle = "#18181B";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        if (state.showExt && i > 0 && i < state.sides) {
+          const prevHeading = ((i - 1) * extRad);
+          ctx.strokeStyle = "#EF4444";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 20, prevHeading, prevHeading + extRad);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+    }
+
+    function renderAll() {
+      syncUI();
+      drawCanvas();
+    }
+
+    let playTimer = null;
+    function stopPlay() {
+      state.playing = false;
+      document.getElementById("playBtn").textContent = "自動繪製";
+      if (playTimer) {
+        clearInterval(playTimer);
+        playTimer = null;
+      }
+    }
+
+    function drawNextEdge() {
+      if (state.drawnEdges < state.sides) {
+        state.drawnEdges += 1;
+      } else {
+        state.drawnEdges = 1;
+      }
+      renderAll();
+    }
+
+    document.getElementById("range-sides").addEventListener("input", (e) => {
+      stopPlay();
+      state.sides = Number(e.target.value);
+      state.drawnEdges = state.sides; // 拖曳滑桿時直接顯示完整多邊形方便觀察
+      if (state.sides >= 24 && state.sideLen > 45) {
+        state.sideLen = 40;
+      }
+      renderAll();
+    });
+
+    document.getElementById("range-len").addEventListener("input", (e) => {
+      state.sideLen = Number(e.target.value);
+      renderAll();
+    });
+
+    document.getElementById("showExtChk").addEventListener("change", (e) => {
+      state.showExt = e.target.checked;
+      drawCanvas();
+    });
+
+    document.getElementById("presetCircleBtn").addEventListener("click", () => {
+      stopPlay();
+      state.sides = 36;
+      state.sideLen = 28;
+      state.drawnEdges = 36;
+      renderAll();
+    });
+
+    document.getElementById("stepBtn").addEventListener("click", () => {
+      stopPlay();
+      drawNextEdge();
+    });
+
+    document.getElementById("playBtn").addEventListener("click", () => {
+      if (state.playing) {
+        stopPlay();
+      } else {
+        if (state.drawnEdges >= state.sides) state.drawnEdges = 0;
+        state.playing = true;
+        document.getElementById("playBtn").textContent = "暫停";
+        const speed = state.sides > 20 ? 120 : 450;
+        playTimer = setInterval(() => {
+          if (state.drawnEdges < state.sides) {
+            state.drawnEdges += 1;
+            renderAll();
+          } else {
+            stopPlay();
+          }
+        }, speed);
+      }
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      stopPlay();
+      state.drawnEdges = 0;
+      renderAll();
+    });
+
+    document.getElementById("markDoneBtn").addEventListener("click", () => {
+      try {
+        const list = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+        const set = new Set(Array.isArray(list) ? list : []);
+        set.add(UNIT_ID);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify([...set]));
+        alert("已記錄「重複迴圈與正多邊形」完成！");
+      } catch {
+        alert("已完成本單元體驗！");
+      }
+    });
+
+    state.drawnEdges = state.sides;
+    renderAll();
+  </script>
+</body>
+</html>
