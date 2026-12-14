@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>舞台坐標系與角色面向｜Laps Scratch Lab</title>
+  <style>
+    :root {
+      --bg-cream: #FFFDF7;
+      --bg-card: #FFFFFF;
+      --ink: #18181B;
+      --muted: #52525B;
+      --accent-blue: #2563EB;
+      --accent-yellow: #FACC15;
+      --accent-pink: #F472B6;
+      --accent-green: #22C55E;
+      --accent-orange: #FB923C;
+      --border: 3px solid #18181B;
+      --shadow: 5px 5px 0px #18181B;
+      --shadow-sm: 3px 3px 0px #18181B;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+      background-color: var(--bg-cream);
+      background-image: radial-gradient(#D4D4D8 1.25px, transparent 1.25px);
+      background-size: 20px 20px;
+      color: var(--ink);
+      line-height: 1.55;
+    }
+
+    .wrap {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 20px 18px 56px;
+    }
+
+    .topbar {
+      background: var(--bg-card);
+      border: var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      padding: 4px 10px;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 900;
+      background: var(--accent-yellow);
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+
+    .pill.blue { background: #DBEAFE; }
+    .pill.pink { background: var(--accent-pink); }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(20px, 3vw, 28px);
+      font-weight: 900;
+    }
+
+    .btn {
+      appearance: none;
+      border: 2.5px solid var(--ink);
+      background: var(--bg-card);
+      color: var(--ink);
+      font-weight: 800;
+      font-size: 13px;
+      padding: 8px 13px;
+      border-radius: 10px;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn:hover { transform: translate(-1px, -1px); }
+    .btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+    .btn.primary { background: var(--accent-blue); color: #fff; }
+    .btn.green { background: var(--accent-green); }
+    .btn.yellow { background: var(--accent-yellow); }
+
+    .layout {
+      margin-top: 20px;
+      display: grid;
+      grid-template-columns: 300px 1fr 310px;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 1040px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--bg-card);
+      border: var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px;
+    }
+
+    .panel h2 {
+      margin: 0 0 12px;
+      font-size: 16px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Scratch 積木樣式 */
+    .block-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .s-block {
+      background: #4C97FF;
+      color: #fff;
+      border: 2.5px solid var(--ink);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-weight: 800;
+      font-size: 14px;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.12s ease, outline 0.12s ease;
+    }
+
+    .s-block.active {
+      outline: 4px solid var(--accent-yellow);
+      transform: scale(1.02);
+      background: #2563EB;
+    }
+
+    .s-slot {
+      display: inline-block;
+      background: #fff;
+      color: var(--ink);
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      padding: 0 8px;
+      margin: 0 2px;
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    .controls {
+      margin-top: 14px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    /* 舞台區 */
+    .stage-box {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .stage-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    canvas {
+      width: 100%;
+      max-width: 640px;
+      aspect-ratio: 4 / 3;
+      display: block;
+      margin: 0 auto;
+      border: var(--border);
+      border-radius: 12px;
+      background: #FFFDF7;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    .sliders {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      background: #FEF9C3;
+      border: 2.5px solid var(--ink);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .slider-item label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent-blue);
+      cursor: pointer;
+    }
+
+    /* 右側讀數與筆記 */
+    .metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .metric-card {
+      border: 2.5px solid var(--ink);
+      border-radius: 10px;
+      padding: 10px;
+      background: #F4F4F5;
+    }
+
+    .metric-card.highlight { background: #DCFCE7; }
+
+    .metric-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    .metric-val {
+      font-size: 20px;
+      font-weight: 900;
+      margin-top: 2px;
+    }
+
+    .note-box {
+      background: #FFFBEB;
+      border: 2.5px solid var(--ink);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 13.5px;
+    }
+
+    .note-box ul {
+      margin: 6px 0 0;
+      padding-left: 18px;
+    }
+
+    .note-box li { margin-bottom: 5px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <div class="topbar-left">
+        <a class="btn" href="./index.html">← 回單元大廳</a>
+        <span class="pill">UNIT 01</span>
+        <h1>舞台坐標系與角色面向</h1>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn yellow" id="angleModeBtn" type="button">方向制：Scratch 90°制</button>
+        <button class="btn green" id="markDoneBtn" type="button">✓ 標記本單元完成</button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <!-- 左側：Scratch 積木與執行控制 -->
+      <aside class="panel">
+        <h2>
+          <span>Scratch 積木序列</span>
+          <span class="pill blue" id="stepBadge">步驟 0/3</span>
+        </h2>
+
+        <div class="block-list" id="blockList">
+          <div class="s-block" id="blk-0">
+            定位到 x: <span class="s-slot" id="slot-x">0</span> y: <span class="s-slot" id="slot-y">0</span>
+          </div>
+          <div class="s-block" id="blk-1">
+            面向 <span class="s-slot" id="slot-dir">90</span> 度
+          </div>
+          <div class="s-block" id="blk-2">
+            移動 <span class="s-slot" id="slot-steps">80</span> 點
+          </div>
+        </div>
+
+        <div class="controls">
+          <button class="btn primary" id="stepBtn" type="button">單步執行</button>
+          <button class="btn green" id="playBtn" type="button">自動播放</button>
+          <button class="btn" id="resetBtn" type="button">重設</button>
+        </div>
+
+        <p style="margin:12px 0 0; font-size:12.5px; color:var(--muted);">
+          💡 提示：你也可以直接在中間舞台上<strong>拖曳角色</strong>，或拉動下方滑桿觀察坐標與面向變化！
+        </p>
+      </aside>
+
+      <!-- 中間：480x360 邏輯坐標舞台 -->
+      <main class="panel stage-box">
+        <div class="stage-toolbar">
+          <span style="font-weight:900; font-size:14px;">舞台（Scratch 邏輯坐標：X -240～240，Y -180～180）</span>
+          <label style="font-size:13px; font-weight:800; cursor:pointer;">
+            <input type="checkbox" id="showGridChk" checked /> 顯示坐標網格與軸線
+          </label>
+        </div>
+
+        <canvas id="stageCanvas" width="640" height="480"></canvas>
+
+        <div class="sliders">
+          <div class="slider-item">
+            <label><span>X 坐標</span><span id="val-x">0</span></label>
+            <input type="range" id="range-x" min="-200" max="200" step="10" value="0" />
+          </div>
+          <div class="slider-item">
+            <label><span>Y 坐標</span><span id="val-y">0</span></label>
+            <input type="range" id="range-y" min="-150" max="150" step="10" value="0" />
+          </div>
+          <div class="slider-item">
+            <label><span>面向角度</span><span id="val-dir">90°</span></label>
+            <input type="range" id="range-dir" min="-180" max="180" step="15" value="90" />
+          </div>
+          <div class="slider-item">
+            <label><span>移動點數</span><span id="val-steps">80</span></label>
+            <input type="range" id="range-steps" min="20" max="160" step="10" value="80" />
+          </div>
+        </div>
+      </main>
+
+      <!-- 右側：即時讀數與原理筆記 -->
+      <aside class="panel">
+        <h2><span>即時坐標與向量</span></h2>
+
+        <div class="metrics">
+          <div class="metric-card">
+            <div class="metric-label">目前 X / Y</div>
+            <div class="metric-val" id="m-xy">(0, 0)</div>
+          </div>
+          <div class="metric-card highlight">
+            <div class="metric-label">移動後終點</div>
+            <div class="metric-val" id="m-end">(80, 0)</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">Scratch 方向</div>
+            <div class="metric-val" id="m-scratch">90°（右）</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">數學極角</div>
+            <div class="metric-val" id="m-math">0°</div>
+          </div>
+        </div>
+
+        <div class="note-box">
+          <strong>原理小筆記</strong>
+          <ul>
+            <li><strong>原點在正中央</strong>：Scratch 舞台中心是 <code>(0, 0)</code>，往右 X 增加、往上 Y 增加。</li>
+            <li><strong>0° 向上、90° 向右</strong>：Scratch 的「面向 90 度」代表往右；這和一般數學把 0° 放在右邊不同。</li>
+            <li><strong>移動 n 點</strong>：會沿著目前「面向」的方向前進，終點坐標會隨角度改變。</li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "laps_scratch_lab_completed_v1";
+    const UNIT_ID = "stage-coords";
+
+    const state = {
+      x: 0,
+      y: 0,
+      dir: 90,      // Scratch 方向制：0=上, 90=右, 180/-180=下, -90=左
+      steps: 80,
+      stepIndex: 0,
+      showGrid: true,
+      useMathAngle: false,
+      dragging: false,
+      playing: false
+    };
+
+    const canvas = document.getElementById("stageCanvas");
+    const ctx = canvas.getContext("2d");
+
+    // 480x360 邏輯坐標 <-> 640x480 畫布像素轉換
+    function toCanvasX(lx) {
+      return (lx + 240) * (canvas.width / 480);
+    }
+
+    function toCanvasY(ly) {
+      return (180 - ly) * (canvas.height / 360);
+    }
+
+    function toLogicX(cx) {
+      return Math.round((cx * (480 / canvas.width) - 240) / 10) * 10;
+    }
+
+    function toLogicY(cy) {
+      return Math.round((180 - cy * (360 / canvas.height)) / 10) * 10;
+    }
+
+    // Scratch 方向轉數學弧度（Scratch 0° 在上方 +Y，順時針增加）
+    function scratchDirToRad(deg) {
+      const mathDeg = 90 - deg;
+      return (mathDeg * Math.PI) / 180;
+    }
+
+    function normalizeDeg(deg) {
+      let d = ((deg + 180) % 360 + 360) % 360 - 180;
+      return Math.round(d);
+    }
+
+    function getEndPoint() {
+      const rad = scratchDirToRad(state.dir);
+      const ex = Math.round(state.x + Math.cos(rad) * state.steps);
+      const ey = Math.round(state.y + Math.sin(rad) * state.steps);
+      return { ex, ey };
+    }
+
+    function syncUI() {
+      document.getElementById("range-x").value = state.x;
+      document.getElementById("range-y").value = state.y;
+      document.getElementById("range-dir").value = state.dir;
+      document.getElementById("range-steps").value = state.steps;
+
+      document.getElementById("val-x").textContent = state.x;
+      document.getElementById("val-y").textContent = state.y;
+      document.getElementById("val-steps").textContent = state.steps;
+
+      const mathDeg = normalizeDeg(90 - state.dir);
+      document.getElementById("val-dir").textContent = state.useMathAngle ? `${mathDeg}°` : `${state.dir}°`;
+      document.getElementById("angleModeBtn").textContent = state.useMathAngle ? "方向制：數學極角制" : "方向制：Scratch 90°制";
+
+      document.getElementById("slot-x").textContent = state.x;
+      document.getElementById("slot-y").textContent = state.y;
+      document.getElementById("slot-dir").textContent = state.useMathAngle ? mathDeg : state.dir;
+      document.getElementById("slot-steps").textContent = state.steps;
+
+      document.getElementById("stepBadge").textContent = `步驟 ${state.stepIndex}/3`;
+      [0, 1, 2].forEach((idx) => {
+        const el = document.getElementById(`blk-${idx}`);
+        el.classList.toggle("active", state.stepIndex - 1 === idx);
+      });
+
+      const { ex, ey } = getEndPoint();
+      document.getElementById("m-xy").textContent = `(${state.x}, ${state.y})`;
+      document.getElementById("m-end").textContent = `(${ex}, ${ey})`;
+      document.getElementById("m-scratch").textContent = `${state.dir}°`;
+      document.getElementById("m-math").textContent = `${mathDeg}°`;
+    }
+
+    function drawGrid() {
+      ctx.save();
+      ctx.strokeStyle = "#E4E4E7";
+      ctx.lineWidth = 1;
+
+      for (let lx = -240; lx <= 240; lx += 40) {
+        const cx = toCanvasX(lx);
+        ctx.beginPath();
+        ctx.moveTo(cx, 0);
+        ctx.lineTo(cx, canvas.height);
+        ctx.stroke();
+      }
+
+      for (let ly = -180; ly <= 180; ly += 40) {
+        const cy = toCanvasY(ly);
+        ctx.beginPath();
+        ctx.moveTo(0, cy);
+        ctx.lineTo(canvas.width, cy);
+        ctx.stroke();
+      }
+
+      // X 與 Y 主軸
+      ctx.strokeStyle = "#18181B";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, toCanvasY(0));
+      ctx.lineTo(canvas.width, toCanvasY(0));
+      ctx.moveTo(toCanvasX(0), 0);
+      ctx.lineTo(toCanvasX(0), canvas.height);
+      ctx.stroke();
+
+      ctx.fillStyle = "#18181B";
+      ctx.font = "bold 12px sans-serif";
+      ctx.fillText("(0,0)", toCanvasX(0) + 6, toCanvasY(0) - 6);
+      ctx.fillText("+X (240)", canvas.width - 68, toCanvasY(0) - 8);
+      ctx.fillText("+Y (180)", toCanvasX(0) + 8, 16);
+      ctx.restore();
+    }
+
+    function drawStage() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      if (state.showGrid) drawGrid();
+
+      const sx = toCanvasX(state.x);
+      const sy = toCanvasY(state.y);
+      const { ex, ey } = getEndPoint();
+      const cex = toCanvasX(ex);
+      const cey = toCanvasY(ey);
+
+      // 移動向量預覽線
+      ctx.save();
+      ctx.strokeStyle = "#2563EB";
+      ctx.lineWidth = 3;
+      ctx.setLineDash([7, 5]);
+      ctx.beginPath();
+      ctx.moveTo(sx, sy);
+      ctx.lineTo(cex, cey);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // 終點圓點
+      ctx.fillStyle = "#FACC15";
+      ctx.strokeStyle = "#18181B";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(cex, cey, 7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // 角色（貓咪風格幾何徽章＋面向箭頭）
+      const rad = scratchDirToRad(state.dir);
+      ctx.translate(sx, sy);
+      ctx.rotate(-rad);
+
+      // 面向指示箭頭
+      ctx.strokeStyle = "#EF4444";
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(34, 0);
+      ctx.lineTo(25, -7);
+      ctx.moveTo(34, 0);
+      ctx.lineTo(25, 7);
+      ctx.stroke();
+
+      // 角色圓徽章
+      ctx.fillStyle = "#FB923C";
+      ctx.strokeStyle = "#18181B";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(0, 0, 18, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "#18181B";
+      ctx.font = "bold 11px sans-serif";
+      ctx.fillText("▲", -5, 4);
+      ctx.restore();
+    }
+
+    function renderAll() {
+      syncUI();
+      drawStage();
+    }
+
+    // 滑桿事件
+    document.getElementById("range-x").addEventListener("input", (e) => {
+      state.x = Number(e.target.value);
+      renderAll();
+    });
+
+    document.getElementById("range-y").addEventListener("input", (e) => {
+      state.y = Number(e.target.value);
+      renderAll();
+    });
+
+    document.getElementById("range-dir").addEventListener("input", (e) => {
+      let val = Number(e.target.value);
+      if (state.useMathAngle) {
+        state.dir = normalizeDeg(90 - val);
+      } else {
+        state.dir = normalizeDeg(val);
+      }
+      renderAll();
+    });
+
+    document.getElementById("range-steps").addEventListener("input", (e) => {
+      state.steps = Number(e.target.value);
+      renderAll();
+    });
+
+    document.getElementById("showGridChk").addEventListener("change", (e) => {
+      state.showGrid = e.target.checked;
+      drawStage();
+    });
+
+    document.getElementById("angleModeBtn").addEventListener("click", () => {
+      state.useMathAngle = !state.useMathAngle;
+      const rangeDir = document.getElementById("range-dir");
+      if (state.useMathAngle) {
+        rangeDir.value = normalizeDeg(90 - state.dir);
+      } else {
+        rangeDir.value = state.dir;
+      }
+      renderAll();
+    });
+
+    // 畫布拖曳角色
+    canvas.addEventListener("pointerdown", (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const cx = (e.clientX - rect.left) * (canvas.width / rect.width);
+      const cy = (e.clientY - rect.top) * (canvas.height / rect.height);
+      state.x = Math.max(-200, Math.min(200, toLogicX(cx)));
+      state.y = Math.max(-150, Math.min(150, toLogicY(cy)));
+      state.dragging = true;
+      renderAll();
+    });
+
+    window.addEventListener("pointermove", (e) => {
+      if (!state.dragging) return;
+      const rect = canvas.getBoundingClientRect();
+      const cx = (e.clientX - rect.left) * (canvas.width / rect.width);
+      const cy = (e.clientY - rect.top) * (canvas.height / rect.height);
+      state.x = Math.max(-200, Math.min(200, toLogicX(cx)));
+      state.y = Math.max(-150, Math.min(150, toLogicY(cy)));
+      renderAll();
+    });
+
+    window.addEventListener("pointerup", () => {
+      state.dragging = false;
+    });
+
+    // 單步 / 自動播放 / 重設
+    function nextStep() {
+      if (state.stepIndex < 3) {
+        state.stepIndex += 1;
+        if (state.stepIndex === 2) {
+          state.dir = normalizeDeg(state.dir + 30);
+        } else if (state.stepIndex === 3) {
+          const { ex, ey } = getEndPoint();
+          state.x = Math.max(-200, Math.min(200, ex));
+          state.y = Math.max(-150, Math.min(150, ey));
+        }
+      } else {
+        state.stepIndex = 1;
+      }
+      renderAll();
+    }
+
+    let playTimer = null;
+    function stopPlay() {
+      state.playing = false;
+      document.getElementById("playBtn").textContent = "自動播放";
+      if (playTimer) {
+        clearInterval(playTimer);
+        playTimer = null;
+      }
+    }
+
+    document.getElementById("stepBtn").addEventListener("click", () => {
+      stopPlay();
+      nextStep();
+    });
+
+    document.getElementById("playBtn").addEventListener("click", () => {
+      if (state.playing) {
+        stopPlay();
+      } else {
+        state.playing = true;
+        document.getElementById("playBtn").textContent = "暫停";
+        playTimer = setInterval(nextStep, 900);
+      }
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      stopPlay();
+      state.x = 0;
+      state.y = 0;
+      state.dir = 90;
+      state.steps = 80;
+      state.stepIndex = 0;
+      renderAll();
+    });
+
+    // 標記完成
+    document.getElementById("markDoneBtn").addEventListener("click", () => {
+      try {
+        const list = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+        const set = new Set(Array.isArray(list) ? list : []);
+        set.add(UNIT_ID);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify([...set]));
+        alert("已記錄「舞台坐標系與角色面向」完成！回到首頁就能看到進度更新。");
+      } catch {
+        alert("已完成本單元體驗！");
+      }
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
