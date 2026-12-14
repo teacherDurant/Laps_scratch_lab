@@ -34,7 +34,7 @@
     }
 
     .container {
-      max-width: 1140px;
+      max-width: 1160px;
       margin: 0 auto;
       padding: 24px 20px 64px;
     }
@@ -134,12 +134,12 @@
     .layout-grid {
       margin-top: 22px;
       display: grid;
-      grid-template-columns: 1.18fr 0.82fr;
+      grid-template-columns: 1.25fr 0.75fr;
       gap: 20px;
       align-items: start;
     }
 
-    @media (max-width: 960px) {
+    @media (max-width: 980px) {
       .layout-grid { grid-template-columns: 1fr; }
     }
 
@@ -184,7 +184,7 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
 
     .sim-header h3 {
@@ -204,10 +204,83 @@
 
     .mode-badge.fixed { background: #DCFCE7; }
 
+    /* 積木堆疊視覺區 */
+    .blocks-compare {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 12px 0;
+    }
+
+    @media (max-width: 720px) {
+      .blocks-compare { grid-template-columns: 1fr; }
+    }
+
+    .block-col {
+      background: #FFFFFF;
+      border: 2px solid var(--ink);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .block-col-title {
+      font-size: 13px;
+      font-weight: 900;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .scratch-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .s-block {
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 2px solid var(--ink);
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1.4;
+      color: #FFFFFF;
+    }
+
+    .s-block.event { background: #D97706; }
+    .s-block.control { background: #EA580C; }
+    .s-block.motion { background: #2563EB; }
+    .s-block.looks { background: #7C3AED; }
+    .s-block.data { background: #EA580C; }
+    .s-block.indent { margin-left: 16px; }
+
+    .s-block.bug-spot {
+      background: #DC2626;
+      box-shadow: 0 0 0 3px #FACC15, 3px 3px 0 #18181B;
+      position: relative;
+    }
+
+    .s-block.fix-spot {
+      background: #16A34A;
+      box-shadow: 0 0 0 3px #BBF7D0, 3px 3px 0 #18181B;
+    }
+
+    .spot-note {
+      margin-top: 6px;
+      font-size: 12px;
+      font-weight: 900;
+      padding: 5px 8px;
+      border-radius: 6px;
+      border: 1.5px dashed var(--ink);
+      background: #FEF9C3;
+      color: var(--ink);
+    }
+
     canvas {
       width: 100%;
-      max-width: 560px;
-      aspect-ratio: 16 / 9;
+      max-width: 100%;
+      height: 175px;
       display: block;
       margin: 10px auto 12px;
       border: 2.5px solid var(--ink);
@@ -296,10 +369,10 @@
     </header>
 
     <div class="layout-grid">
-      <!-- 左側：互動除錯模擬器 -->
+      <!-- 左側：積木對照與互動除錯模擬 -->
       <section class="panel">
-        <h2>🩺 互動 Bug 診斷與修復模擬</h2>
-        <p>先觀察「有 Bug 狀態」下發生的異常現象，再切換成「已修復狀態」，看看正確的邏輯如何解決問題：</p>
+        <h2>🩺 積木對照診斷與修復模擬</h2>
+        <p>直接對照「有 Bug 的積木堆疊」與「正確的積木堆疊」，看看黃框標示的錯誤積木到底哪裡寫錯：</p>
 
         <div class="case-tabs" id="caseTabs">
           <button class="btn active" type="button" data-case="0">1. 忘記初始化歸零</button>
@@ -315,11 +388,30 @@
           </div>
           <p id="caseDesc" style="margin:0 0 8px; color:var(--ink); font-size:14px;"></p>
 
-          <canvas id="bugCanvas" width="480" height="270"></canvas>
+          <!-- 積木左右對照區 -->
+          <div class="blocks-compare">
+            <div class="block-col">
+              <div class="block-col-title">
+                <span>❌ 原始／有 Bug 積木</span>
+              </div>
+              <div class="scratch-stack" id="bugStack"></div>
+              <div class="spot-note" id="bugSpotNote"></div>
+            </div>
+
+            <div class="block-col">
+              <div class="block-col-title">
+                <span>✅ 修復後積木</span>
+              </div>
+              <div class="scratch-stack" id="fixStack"></div>
+              <div class="spot-note" id="fixSpotNote"></div>
+            </div>
+          </div>
+
+          <canvas id="bugCanvas" width="520" height="175"></canvas>
 
           <div class="controls-row">
-            <button class="btn green" id="toggleFixBtn" type="button">🔧 套用修復</button>
-            <button class="btn primary" id="runSimBtn" type="button">▶ 模擬綠旗執行</button>
+            <button class="btn green" id="toggleFixBtn" type="button">🔧 套用修復到舞台</button>
+            <button class="btn primary" id="runSimBtn" type="button">▶ 重新模擬綠旗</button>
           </div>
 
           <div class="diag-card" id="diagCard"></div>
@@ -329,26 +421,26 @@
       <!-- 右側：除錯好習慣 -->
       <div>
         <section class="panel">
-          <h2>🔍 學生最常遇到的四種 Bug</h2>
+          <h2>🔍 看積木抓 Bug 四步驟</h2>
 
           <div class="habit-card">
-            <strong>1. 忘記「綠旗初始化」</strong>
-            <span>上一局的分數、位置或隱藏狀態沒重設，新的一局一按綠旗就接著亂跳。</span>
+            <strong>1. 先看「當綠旗被點擊」第一排</strong>
+            <span>變數（分數、生命、關卡）有沒有設回初始值？角色起點坐標與顯示狀態有沒有重設？</span>
           </div>
 
           <div class="habit-card">
-            <strong>2. 把「只該做一次」的積木放進重複迴圈</strong>
-            <span>例如在迴圈裡一直「設為 0」或一直「定位到起點」，導致角色動不了或分數永遠是 0。</span>
+            <strong>2. 看清楚「重複無限次」包了哪些積木</strong>
+            <span>只該做一次的「定位到起點、設為 0」，如果包進重複迴圈裡，就會一直被拉回或歸零。</span>
           </div>
 
           <div class="habit-card">
-            <strong>3. 條件判斷寫反（＞ 與 ＜ 顛倒）</strong>
-            <span>想寫「碰到邊界就反彈」或「血量小於等於 0 結束」，卻寫成相反條件。</span>
+            <strong>3. 檢查「如果...那麼」的條件式</strong>
+            <span>確認是「碰到」還是「沒碰到」、「大於」還是「小於」，用具體數字代入測試一次。</span>
           </div>
 
           <div class="habit-card">
-            <strong>4. 分身離開舞台卻沒「刪除分身」</strong>
-            <span>子彈或雨滴一直生出來卻沒刪除，累積到上限後就再也生不出新分身了。</span>
+            <strong>4. 看「當分身產生時」的結尾</strong>
+            <span>分身飛出舞台或任務結束後，有沒有「刪除這份分身」？沒刪就會越生越多。</span>
           </div>
         </section>
       </div>
@@ -367,30 +459,89 @@
       {
         title: "案例一：重玩時分數沒有歸零",
         desc: "上一局得了 35 分，按下綠旗重新開始，卻沒有把「分數」設回 0。",
+        bugBlocks: [
+          { text: "當 🚩 被點擊", cls: "event", indent: false, mark: "" },
+          { text: "重複無限次", cls: "control", indent: false, mark: "" },
+          { text: "如果 ＜碰到 星星？＞ 那麼", cls: "control", indent: true, mark: "" },
+          { text: "將 [分數] 改變 (1)", cls: "data", indent: true, mark: "" }
+        ],
+        bugSpotNote: "錯誤點：綠旗下方缺少「將 [分數] 設為 (0)」，導致新局一開始分數還是 35。",
+        fixBlocks: [
+          { text: "當 🚩 被點擊", cls: "event", indent: false, mark: "" },
+          { text: "將 [分數] 設為 (0)", cls: "data", indent: false, mark: "fix-spot" },
+          { text: "重複無限次", cls: "control", indent: false, mark: "" },
+          { text: "如果 ＜碰到 星星？＞ 那麼", cls: "control", indent: true, mark: "" },
+          { text: "將 [分數] 改變 (1)", cls: "data", indent: true, mark: "" }
+        ],
+        fixSpotNote: "修正點：在綠旗開始、進入迴圈前，先將「分數」設為 0。",
         bugSymptom: "按綠旗開始新的一局，分數依然停留在上一局的 35 分。",
-        fixMethod: "在「當綠旗被點擊」的最上方加上「將 分數 設為 0」。",
+        fixMethod: "在「當綠旗被點擊」的最上方加上「將 [分數] 設為 (0)」。",
         bugScore: 35,
         fixedScore: 0
       },
       {
         title: "案例二：角色被困在起點動不了",
-        desc: "把「定位到起點 x:-160 y:0」誤放進「重複無限次」移動迴圈裡。",
+        desc: "把「定位到 x:(-160) y:(0)」誤放進「重複無限次」移動迴圈裡。",
+        bugBlocks: [
+          { text: "當 🚩 被點擊", cls: "event", indent: false, mark: "" },
+          { text: "重複無限次", cls: "control", indent: false, mark: "" },
+          { text: "定位到 x: (-160) y: (0)", cls: "motion", indent: true, mark: "bug-spot" },
+          { text: "如果 ＜按下 向右鍵？＞ 那麼", cls: "control", indent: true, mark: "" },
+          { text: "右轉／x 改變 (6)", cls: "motion", indent: true, mark: "" }
+        ],
+        bugSpotNote: "錯誤點：「定位到起點」放在重複迴圈內，每次往右走一點就被拉回起點。",
+        fixBlocks: [
+          { text: "當 🚩 被點擊", cls: "event", indent: false, mark: "" },
+          { text: "定位到 x: (-160) y: (0)", cls: "motion", indent: false, mark: "fix-spot" },
+          { text: "重複無限次", cls: "control", indent: false, mark: "" },
+          { text: "如果 ＜按下 向右鍵？＞ 那麼", cls: "control", indent: true, mark: "" },
+          { text: "右轉／x 改變 (6)", cls: "motion", indent: true, mark: "" }
+        ],
+        fixSpotNote: "修正點：把「定位到起點」移到重複迴圈外面，只在開始時執行一次。",
         bugSymptom: "角色每走一步就被拉回起點，看起來像在原地抖動。",
         fixMethod: "把「定位到起點」移到「重複無限次」外面，只在開始時執行一次。",
-        bugX: 60,
+        bugX: 55,
         fixedX: 290
       },
       {
         title: "案例三：碰到終點卻判定失敗",
-        desc: "關卡條件寫成「如果＜沒有碰到終點＞就顯示過關」，導致還沒到終點就過關或相反。",
+        desc: "關卡條件寫成「如果＜沒有碰到 終點旗幟？＞那麼說出『過關！』」，條件邏輯寫反了。",
+        bugBlocks: [
+          { text: "當 🚩 被點擊", cls: "event", indent: false, mark: "" },
+          { text: "重複無限次", cls: "control", indent: false, mark: "" },
+          { text: "如果 ＜不是 ＜碰到 終點旗幟？＞＞ 那麼", cls: "control", indent: true, mark: "bug-spot" },
+          { text: "說出 [過關！] (2) 秒", cls: "looks", indent: true, mark: "" }
+        ],
+        bugSpotNote: "錯誤點：多加了「不是」，變成「沒碰到終點才過關」。",
+        fixBlocks: [
+          { text: "當 🚩 被點擊", cls: "event", indent: false, mark: "" },
+          { text: "重複無限次", cls: "control", indent: false, mark: "" },
+          { text: "如果 ＜碰到 終點旗幟？＞ 那麼", cls: "control", indent: true, mark: "fix-spot" },
+          { text: "說出 [過關！] (2) 秒", cls: "looks", indent: true, mark: "" }
+        ],
+        fixSpotNote: "修正點：拿掉「不是」，直接判斷「碰到 終點旗幟？」。",
         bugSymptom: "角色還在起點就跳出「過關」提示，條件邏輯與題意相反。",
-        fixMethod: "改為正確條件「如果＜碰到終點旗幟＞那麼顯示過關」。",
+        fixMethod: "改為正確條件「如果＜碰到 終點旗幟？＞那麼說出『過關！』」。",
         bugReached: false,
         fixedReached: true
       },
       {
         title: "案例四：分身沒有刪除導致卡住",
-        desc: "發射的子彈或掉落物碰到邊緣後沒有執行「刪除這份分身」，分身數量一路暴增。",
+        desc: "分身碰到邊緣後沒有執行「刪除這份分身」，分身數量一路累積。",
+        bugBlocks: [
+          { text: "當我作為分身產生時", cls: "event", indent: false, mark: "" },
+          { text: "重複直到 ＜碰到 邊緣？＞", cls: "control", indent: false, mark: "" },
+          { text: "y 改變 (10)", cls: "motion", indent: true, mark: "" },
+          { text: "（碰到邊緣後沒有刪除分身）", cls: "control", indent: false, mark: "bug-spot" }
+        ],
+        bugSpotNote: "錯誤點：離開「重複直到碰到邊緣」後，缺少「刪除這份分身」。",
+        fixBlocks: [
+          { text: "當我作為分身產生時", cls: "event", indent: false, mark: "" },
+          { text: "重複直到 ＜碰到 邊緣？＞", cls: "control", indent: false, mark: "" },
+          { text: "y 改變 (10)", cls: "motion", indent: true, mark: "" },
+          { text: "刪除這份分身", cls: "control", indent: false, mark: "fix-spot" }
+        ],
+        fixSpotNote: "修正點：碰到邊緣結束迴圈後，加上「刪除這份分身」釋放數量。",
         bugSymptom: "畫面上堆滿沒清掉的分身（例如 120 個），後續新分身無法正常生成。",
         fixMethod: "在分身碰到邊緣或完成任務後，加上「刪除這份分身」。",
         bugClones: 120,
@@ -415,6 +566,16 @@
       box.appendChild(img);
     }
 
+    function renderStack(targetId, blocks) {
+      const el = document.getElementById(targetId);
+      el.innerHTML = blocks.map((b) => {
+        const classes = ["s-block", b.cls];
+        if (b.indent) classes.push("indent");
+        if (b.mark) classes.push(b.mark);
+        return `<div class="${classes.join(" ")}">${b.text}</div>`;
+      }).join("");
+    }
+
     function drawSim() {
       const c = CASES[caseIdx];
       ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -424,65 +585,74 @@
 
       ctx.strokeStyle = "#18181B";
       ctx.lineWidth = 2.5;
-      ctx.strokeRect(10, 10, canvas.width - 20, canvas.height - 20);
+      ctx.strokeRect(8, 8, canvas.width - 16, canvas.height - 16);
 
       ctx.fillStyle = "#18181B";
-      ctx.font = "bold 15px sans-serif";
+      ctx.font = "bold 14px sans-serif";
 
       if (caseIdx === 0) {
         const s = isFixed ? c.fixedScore : c.bugScore;
-        ctx.fillText(`目前分數：${s} 分`, 36, 65);
+        ctx.fillText(`舞台顯示「分數」：${s} 分`, 28, 42);
+        const barW = Math.min(420, s * 9 + 45);
         ctx.fillStyle = isFixed ? "#22C55E" : "#FB923C";
-        ctx.fillRect(36, 95, Math.min(380, s * 8 + 40), 38);
-        ctx.strokeRect(36, 95, Math.min(380, s * 8 + 40), 38);
+        ctx.fillRect(28, 58, barW, 32);
+        ctx.strokeRect(28, 58, barW, 32);
         ctx.fillStyle = "#18181B";
         ctx.font = "bold 13px sans-serif";
-        ctx.fillText(isFixed ? "新局開始：分數已正確歸零！" : "注意：新局開始卻保留上一局分數！", 36, 165);
+        ctx.fillText(
+          isFixed ? "結果：按下綠旗後分數順利回到 0！" : "結果：按下綠旗後分數仍殘留上一局的 35 分！",
+          28,
+          125
+        );
       } else if (caseIdx === 1) {
         const px = isFixed ? c.fixedX : c.bugX;
         ctx.fillStyle = "#DBEAFE";
-        ctx.fillRect(380, 75, 48, 80);
-        ctx.strokeRect(380, 75, 48, 80);
+        ctx.fillRect(425, 42, 54, 62);
+        ctx.strokeRect(425, 42, 54, 62);
         ctx.fillStyle = "#18181B";
         ctx.font = "bold 12px sans-serif";
-        ctx.fillText("終點", 392, 120);
+        ctx.fillText("終點", 440, 77);
 
         ctx.fillStyle = "#FB923C";
-        ctx.fillRect(px, 95, 36, 36);
-        ctx.strokeRect(px, 95, 36, 36);
+        ctx.fillRect(px, 54, 38, 38);
+        ctx.strokeRect(px, 54, 38, 38);
         ctx.fillStyle = "#18181B";
         ctx.font = "bold 13px sans-serif";
-        ctx.fillText(isFixed ? "角色順利往前移動！" : "角色被迴圈拉回起點卡住！", 36, 185);
+        ctx.fillText(
+          isFixed ? "結果：角色成功往右前進到終點附近！" : "結果：角色一直被拉回起點 x:-160！",
+          28,
+          132
+        );
       } else if (caseIdx === 2) {
         const reached = isFixed ? c.fixedReached : c.bugReached;
         ctx.fillStyle = "#FACC15";
-        ctx.fillRect(375, 70, 52, 85);
-        ctx.strokeRect(375, 70, 52, 85);
+        ctx.fillRect(420, 40, 60, 64);
+        ctx.strokeRect(420, 40, 60, 64);
         ctx.fillStyle = "#18181B";
         ctx.font = "bold 12px sans-serif";
-        ctx.fillText("終點區", 382, 118);
+        ctx.fillText("終點", 438, 76);
 
-        const rx = reached ? 340 : 60;
+        const rx = reached ? 375 : 42;
         ctx.fillStyle = "#2563EB";
-        ctx.fillRect(rx, 95, 36, 36);
-        ctx.strokeRect(rx, 95, 36, 36);
+        ctx.fillRect(rx, 54, 38, 38);
+        ctx.strokeRect(rx, 54, 38, 38);
 
         ctx.fillStyle = "#18181B";
         ctx.font = "bold 13px sans-serif";
         ctx.fillText(
-          isFixed ? "碰到終點區 → 正常判定過關！" : "還在起點卻誤判過關 → 條件寫反了！",
-          36,
-          185
+          isFixed ? "結果：抵達終點旗幟後才顯示「過關！」" : "結果：還在起點沒碰到終點就誤判過關！",
+          28,
+          132
         );
       } else if (caseIdx === 3) {
         const count = isFixed ? c.fixedClones : c.bugClones;
-        ctx.fillText(`目前場上分身數量：${count} 個`, 36, 55);
+        ctx.fillText(`目前舞台分身總數：${count} 個`, 28, 36);
         const dots = isFixed ? 4 : 18;
         for (let i = 0; i < dots; i++) {
-          const dx = 45 + (i % 6) * 62;
-          const dy = 80 + Math.floor(i / 6) * 34;
+          const dx = 38 + (i % 9) * 52;
+          const dy = 60 + Math.floor(i / 9) * 30;
           ctx.beginPath();
-          ctx.arc(dx, dy, 10, 0, Math.PI * 2);
+          ctx.arc(dx, dy, 9, 0, Math.PI * 2);
           ctx.fillStyle = isFixed ? "#22C55E" : "#F472B6";
           ctx.fill();
           ctx.stroke();
@@ -490,9 +660,9 @@
         ctx.fillStyle = "#18181B";
         ctx.font = "bold 13px sans-serif";
         ctx.fillText(
-          isFixed ? "分身用完即刪除 → 數量維持精簡！" : "分身沒刪除 → 累積過多容易卡頓或達上限！",
-          36,
-          215
+          isFixed ? "結果：分身碰到邊緣立刻刪除，數量乾淨！" : "結果：分身沒刪除一直累積，容易卡頓或達上限！",
+          28,
+          142
         );
       }
     }
@@ -502,12 +672,17 @@
       document.getElementById("caseTitle").textContent = c.title;
       document.getElementById("caseDesc").textContent = c.desc;
 
+      renderStack("bugStack", c.bugBlocks);
+      renderStack("fixStack", c.fixBlocks);
+      document.getElementById("bugSpotNote").textContent = c.bugSpotNote;
+      document.getElementById("fixSpotNote").textContent = c.fixSpotNote;
+
       const badge = document.getElementById("modeBadge");
-      badge.textContent = isFixed ? "✓ 已修復狀態" : "⚠️ 有 Bug 狀態";
+      badge.textContent = isFixed ? "✓ 已套用修復" : "⚠️ 有 Bug 狀態";
       badge.classList.toggle("fixed", isFixed);
 
       const fixBtn = document.getElementById("toggleFixBtn");
-      fixBtn.textContent = isFixed ? "⚠️ 切回有 Bug 狀態" : "🔧 套用修復";
+      fixBtn.textContent = isFixed ? "⚠️ 切回有 Bug 狀態" : "🔧 套用修復到舞台";
 
       document.getElementById("diagCard").innerHTML = `
         <div><strong>現象診斷：</strong>${c.bugSymptom}</div>
