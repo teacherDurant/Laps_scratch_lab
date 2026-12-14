@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laps Scratch Lab｜互動式 Scratch 程式視覺化教學工坊</title>
+  <style>
+    :root {
+      --bg-cream: #FFFDF7;
+      --bg-card: #FFFFFF;
+      --ink: #18181B;
+      --muted: #52525B;
+      --accent-blue: #2563EB;
+      --accent-yellow: #FACC15;
+      --accent-pink: #F472B6;
+      --accent-green: #22C55E;
+      --accent-purple: #8B5CF6;
+      --border: 3px solid #18181B;
+      --shadow: 5px 5px 0px #18181B;
+      --shadow-sm: 3px 3px 0px #18181B;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+      background-color: var(--bg-cream);
+      background-image: radial-gradient(#D4D4D8 1.25px, transparent 1.25px);
+      background-size: 20px 20px;
+      color: var(--ink);
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+    }
+
+    /* 頂部街機工坊橫幅 */
+    .hero {
+      background: var(--bg-card);
+      border: var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 28px 28px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      background: var(--accent-yellow);
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+
+    .badge.pink { background: var(--accent-pink); }
+    .badge.green { background: var(--accent-green); }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(26px, 4vw, 38px);
+      font-weight: 900;
+      letter-spacing: -0.5px;
+    }
+
+    .hero p {
+      margin: 0;
+      color: var(--muted);
+      max-width: 640px;
+      font-size: 15px;
+    }
+
+    .progress-box {
+      background: #FEF9C3;
+      border: var(--border);
+      border-radius: 12px;
+      padding: 14px 18px;
+      box-shadow: var(--shadow-sm);
+      min-width: 220px;
+    }
+
+    .progress-label {
+      font-size: 13px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .progress-bar {
+      height: 14px;
+      background: #FFFFFF;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent-green);
+      transition: width 0.25s ease;
+    }
+
+    /* 篩選列 */
+    .toolbar {
+      margin-top: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 2.5px solid var(--ink);
+      background: var(--bg-card);
+      color: var(--ink);
+      font-weight: 800;
+      font-size: 14px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.08s ease, background 0.15s ease;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn:hover {
+      transform: translate(-1px, -1px);
+    }
+
+    .btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0 var(--ink);
+    }
+
+    .btn.active {
+      background: var(--accent-yellow);
+    }
+
+    .btn.primary {
+      background: var(--accent-blue);
+      color: #FFFFFF;
+    }
+
+    /* 單元卡片網格 */
+    .grid {
+      margin-top: 20px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .unit-tag {
+      font-size: 12px;
+      font-weight: 900;
+      padding: 3px 9px;
+      border: 2px solid var(--ink);
+      border-radius: 8px;
+      background: #E0E7FF;
+    }
+
+    .status-tag {
+      font-size: 12px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border: 2px solid var(--ink);
+      border-radius: 8px;
+      background: #F4F4F5;
+    }
+
+    .status-tag.done {
+      background: var(--accent-green);
+    }
+
+    .card h2 {
+      margin: 10px 0 6px;
+      font-size: 20px;
+      font-weight: 900;
+    }
+
+    .card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .block-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 12px;
+    }
+
+    .chip {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1.5px solid var(--ink);
+      background: #FEF3C7;
+    }
+
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 12px;
+      border-top: 2px dashed #D4D4D8;
+    }
+
+    .level {
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    /* 擴充說明區塊 */
+    .expand-box {
+      margin-top: 32px;
+      background: var(--bg-card);
+      border: var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 22px 24px;
+    }
+
+    .expand-box h3 {
+      margin: 0 0 8px;
+      font-size: 18px;
+      font-weight: 900;
+    }
+
+    .expand-box ol {
+      margin: 8px 0 0;
+      padding-left: 20px;
+    }
+
+    .expand-box li {
+      margin-bottom: 6px;
+      font-size: 14px;
+    }
+
+    code {
+      background: #F4F4F5;
+      border: 1.5px solid var(--ink);
+      border-radius: 5px;
+      padding: 1px 6px;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="hero">
+      <div>
+        <div class="badge-row">
+          <span class="badge">SCRATCH VISUAL LAB</span>
+          <span class="badge pink">互動式教學</span>
+          <span class="badge green">可持續擴充</span>
+        </div>
+        <h1>Laps Scratch 互動教學工坊</h1>
+        <p>透過視覺化舞台、即時數值與 Scratch 積木對照，把抽象的數學與程式邏輯變成看得見、摸得著的互動實驗。</p>
+      </div>
+
+      <div class="progress-box">
+        <div class="progress-label" id="progressText">學習進度：0 / 0 完成</div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+    </header>
+
+    <div class="toolbar">
+      <div class="filter-group" id="filterGroup">
+        <button class="btn active" data-category="全部">全部單元</button>
+        <button class="btn" data-category="數學與畫筆">數學與畫筆</button>
+        <button class="btn" data-category="動作與坐標">動作與坐標</button>
+        <button class="btn" data-category="邏輯與迴圈">邏輯與迴圈</button>
+      </div>
+      <button class="btn" id="resetProgressBtn" type="button">重設學習進度</button>
+    </div>
+
+    <main class="grid" id="moduleGrid"></main>
+
+    <section class="expand-box">
+      <h3>如何日後新增新單元？（不改核心架構）</h3>
+      <ol>
+        <li>在 <code>modules/</code> 資料夾建立新的獨立單元檔案（例如 <code>modules/loops-polygon.js</code>）。</li>
+        <li>在 <code>js/modules-config.js</code> 的 <code>SCRATCH_MODULES</code> 陣列中加入新單元的資料物件。</li>
+        <li>將變更推送到 GitHub，首頁卡片與工作台就會自動載入新單元。</li>
+      </ol>
+    </section>
+  </div>
+
+  <script>
+    // 預設單元清單（若 js/modules-config.js 尚未建立或單檔開啟時會自動 fallback）
+    const DEFAULT_MODULES = [
+      {
+        id: "trig-circle",
+        code: "UNIT 01",
+        title: "三角函數與畫圓",
+        category: "數學與畫筆",
+        level: "★★☆ 進階視覺",
+        summary: "用半徑、角度與直角三角形理解 cos / sin 坐標計算，並觀察正多邊形逼近圓形。",
+        blocks: ["定位到 x: () y: ()", "算式 (cos / sin)", "畫筆落筆"],
+        url: "./viewer.html?module=trig-circle"
+      },
+      {
+        id: "stage-coords",
+        code: "UNIT 02",
+        title: "舞台坐標系與角色面向",
+        category: "動作與坐標",
+        level: "★☆☆ 入門必學",
+        summary: "掌握 480×360 舞台中心 (0, 0) 坐標與 Scratch 90° 方向制和數學角度的差異。",
+        blocks: ["定位到 x: () y: ()", "面向 () 度", "移動 () 點"],
+        url: "./viewer.html?module=stage-coords"
+      },
+      {
+        id: "loops-polygon",
+        code: "UNIT 03",
+        title: "重複迴圈與正多邊形",
+        category: "邏輯與迴圈",
+        level: "★★☆ 邏輯運算",
+        summary: "透過「重複 n 次」與外角公式 360 ÷ n，觀察邊數增加時圖形如何變化。",
+        blocks: ["重複 () 次", "右轉 () 度", "變數設定"],
+        url: "./viewer.html?module=loops-polygon"
+      }
+    ];
+
+    const STORAGE_KEY = "laps_scratch_lab_completed_v1";
+    let modulesList = DEFAULT_MODULES;
+    let activeCategory = "全部";
+
+    function getCompletedSet() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+        return new Set(Array.isArray(raw) ? raw : []);
+      } catch {
+        return new Set();
+      }
+    }
+
+    function updateProgress() {
+      const doneSet = getCompletedSet();
+      const total = modulesList.length;
+      const doneCount = modulesList.filter((m) => doneSet.has(m.id)).length;
+      document.getElementById("progressText").textContent = `學習進度：${doneCount} / ${total} 完成`;
+      const pct = total > 0 ? Math.round((doneCount / total) * 100) : 0;
+      document.getElementById("progressFill").style.width = `${pct}%`;
+    }
+
+    function renderCards() {
+      const grid = document.getElementById("moduleGrid");
+      const doneSet = getCompletedSet();
+      const filtered = activeCategory === "全部"
+        ? modulesList
+        : modulesList.filter((m) => m.category === activeCategory);
+
+      grid.innerHTML = filtered.map((mod) => {
+        const isDone = doneSet.has(mod.id);
+        return `
+          <article class="card">
+            <div>
+              <div class="card-top">
+                <span class="unit-tag">${mod.code}・${mod.category}</span>
+                <span class="status-tag ${isDone ? "done" : ""}">${isDone ? "✓ 已體驗" : "未體驗"}</span>
+              </div>
+              <h2>${mod.title}</h2>
+              <p>${mod.summary}</p>
+              <div class="block-chips">
+                ${mod.blocks.map((b) => `<span class="chip">${b}</span>`).join("")}
+              </div>
+            </div>
+            <div class="card-footer">
+              <span class="level">${mod.level}</span>
+              <a class="btn primary" href="${mod.url}">進入互動 →</a>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    document.getElementById("filterGroup").addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-category]");
+      if (!btn) return;
+      activeCategory = btn.dataset.category;
+      document.querySelectorAll("#filterGroup .btn").forEach((b) => {
+        b.classList.toggle("active", b === btn);
+      });
+      renderCards();
+    });
+
+    document.getElementById("resetProgressBtn").addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_KEY);
+      updateProgress();
+      renderCards();
+    });
+
+    // 嘗試載入外部設定檔 js/modules-config.js（若存在則覆蓋預設清單）
+    (async () => {
+      try {
+        const mod = await import("./js/modules-config.js");
+        if (Array.isArray(mod.SCRATCH_MODULES) && mod.SCRATCH_MODULES.length > 0) {
+          modulesList = mod.SCRATCH_MODULES;
+        }
+      } catch {
+        // 尚未建立外部設定檔時，安全使用內建 DEFAULT_MODULES
+      }
+      updateProgress();
+      renderCards();
+    })();
+  </script>
+</body>
+</html>
