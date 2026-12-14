@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>條件判斷與碰撞感應｜Laps Scratch Lab</title>
+  <style>
+    :root {
+      --bg-cream: #FFFDF7;
+      --bg-card: #FFFFFF;
+      --ink: #18181B;
+      --muted: #52525B;
+      --accent-blue: #2563EB;
+      --accent-yellow: #FACC15;
+      --accent-pink: #F472B6;
+      --accent-green: #22C55E;
+      --accent-orange: #FB923C;
+      --accent-red: #EF4444;
+      --border: 3px solid #18181B;
+      --shadow: 5px 5px 0px #18181B;
+      --shadow-sm: 3px 3px 0px #18181B;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+      background-color: var(--bg-cream);
+      background-image: radial-gradient(#D4D4D8 1.25px, transparent 1.25px);
+      background-size: 20px 20px;
+      color: var(--ink);
+      line-height: 1.55;
+    }
+
+    .wrap {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 20px 18px 56px;
+    }
+
+    .topbar {
+      background: var(--bg-card);
+      border: var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      padding: 4px 10px;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 900;
+      background: var(--accent-yellow);
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+
+    .pill.green { background: var(--accent-green); }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(20px, 3vw, 28px);
+      font-weight: 900;
+    }
+
+    .btn {
+      appearance: none;
+      border: 2.5px solid var(--ink);
+      background: var(--bg-card);
+      color: var(--ink);
+      font-weight: 800;
+      font-size: 13px;
+      padding: 8px 13px;
+      border-radius: 10px;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn:hover { transform: translate(-1px, -1px); }
+    .btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+    .btn.primary { background: var(--accent-blue); color: #fff; }
+    .btn.green { background: var(--accent-green); }
+    .btn.yellow { background: var(--accent-yellow); }
+
+    .layout {
+      margin-top: 20px;
+      display: grid;
+      grid-template-columns: 320px 1fr 310px;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 1040px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--bg-card);
+      border: var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px;
+    }
+
+    .panel h2 {
+      margin: 0 0 12px;
+      font-size: 16px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* 條件積木區 */
+    .cond-card {
+      border: 2.5px solid var(--ink);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      background: #F4F4F5;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .cond-card.hit-goal {
+      background: #DCFCE7;
+      box-shadow: var(--shadow-sm);
+      transform: translateX(2px);
+    }
+
+    .cond-card.hit-danger {
+      background: #FEE2E2;
+      box-shadow: var(--shadow-sm);
+      transform: translateX(2px);
+    }
+
+    .cond-card.hit-edge {
+      background: #FEF9C3;
+      box-shadow: var(--shadow-sm);
+      transform: translateX(2px);
+    }
+
+    .s-if {
+      background: #FFAB19;
+      color: var(--ink);
+      border: 2px solid var(--ink);
+      border-radius: 8px;
+      padding: 6px 9px;
+      font-weight: 900;
+      font-size: 13px;
+    }
+
+    .s-sense {
+      display: inline-block;
+      background: #5CB1D6;
+      color: #fff;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      padding: 1px 8px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .cond-result {
+      margin-top: 7px;
+      font-size: 12.5px;
+      font-weight: 800;
+      padding-left: 6px;
+    }
+
+    /* 方向控制 pad */
+    .dpad {
+      margin-top: 12px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .dpad .empty { visibility: hidden; }
+
+    canvas {
+      width: 100%;
+      max-width: 640px;
+      aspect-ratio: 4 / 3;
+      display: block;
+      margin: 0 auto;
+      border: var(--border);
+      border-radius: 12px;
+      background: #FFFDF7;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    canvas:active { cursor: grabbing; }
+
+    .stage-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .metric-card {
+      border: 2.5px solid var(--ink);
+      border-radius: 10px;
+      padding: 10px;
+      background: #F4F4F5;
+    }
+
+    .metric-card.highlight { background: #DCFCE7; }
+
+    .metric-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    .metric-val {
+      font-size: 18px;
+      font-weight: 900;
+      margin-top: 2px;
+    }
+
+    .note-box {
+      background: #FFFBEB;
+      border: 2.5px solid var(--ink);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 13.5px;
+    }
+
+    .note-box ul {
+      margin: 6px 0 0;
+      padding-left: 18px;
+    }
+
+    .note-box li { margin-bottom: 5px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <div class="topbar-left">
+        <a class="btn" href="./index.html">← 回單元大廳</a>
+        <span class="pill">UNIT 04</span>
+        <h1>條件判斷與碰撞感應</h1>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn yellow" id="resetPosBtn" type="button">角色回中心</button>
+        <button class="btn green" id="markDoneBtn" type="button">✓ 標記本單元完成</button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <!-- 左側：條件判斷分支狀態 -->
+      <aside class="panel">
+        <h2>
+          <span>條件分支即時燈號</span>
+          <span class="pill green" id="scoreBadge">得分：0</span>
+        </h2>
+
+        <div class="cond-card" id="card-goal">
+          <div class="s-if">如果 ＜碰到 <span class="s-sense">目標星星</span>？＞ 那麼</div>
+          <div class="cond-result" id="res-goal">狀態：未碰到（等待靠近星星）</div>
+        </div>
+
+        <div class="cond-card" id="card-danger">
+          <div class="s-if">如果 ＜碰到 <span class="s-sense">紅色障礙</span>？＞ 那麼</div>
+          <div class="cond-result" id="res-danger">狀態：安全（避開紅色方塊）</div>
+        </div>
+
+        <div class="cond-card" id="card-edge">
+          <div class="s-if">如果 ＜碰到 <span class="s-sense">舞台邊緣</span>？＞ 那麼</div>
+          <div class="cond-result" id="res-edge">狀態：在舞台內部</div>
+        </div>
+
+        <div class="dpad">
+          <div class="empty"></div>
+          <button class="btn" type="button" data-move="up">▲ 上</button>
+          <div class="empty"></div>
+          <button class="btn" type="button" data-move="left">◀ 左</button>
+          <button class="btn" type="button" data-move="down">▼ 下</button>
+          <button class="btn" type="button" data-move="right">▶ 右</button>
+        </div>
+
+        <p style="margin:10px 0 0; font-size:12.5px; color:var(--muted);">
+          💡 提示：直接<strong>拖曳橘色角色</strong>，或按方向鍵 / 方向按鈕移動，看看左側哪個條件成立！
+        </p>
+      </aside>
+
+      <!-- 中間：碰撞感應舞台 -->
+      <main class="panel">
+        <div class="stage-toolbar">
+          <span style="font-weight:900; font-size:14px;">舞台畫布（拖曳角色測試碰撞條件）</span>
+          <label style="font-size:13px; font-weight:800; cursor:pointer;">
+            <input type="checkbox" id="showRangeChk" checked /> 顯示碰撞感應半徑
+          </label>
+        </div>
+
+        <canvas id="collideCanvas" width="640" height="480"></canvas>
+      </main>
+
+      <!-- 右側：感應數值與原理 -->
+      <aside class="panel">
+        <h2><span>距離與感應讀數</span></h2>
+
+        <div class="metrics">
+          <div class="metric-card">
+            <div class="metric-label">角色坐標</div>
+            <div class="metric-val" id="m-pos">(0, 0)</div>
+          </div>
+          <div class="metric-card highlight">
+            <div class="metric-label">到星星距離</div>
+            <div class="metric-val" id="m-dist-goal">0 px</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">到障礙距離</div>
+            <div class="metric-val" id="m-dist-danger">0 px</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">目前觸發</div>
+            <div class="metric-val" id="m-active">無</div>
+          </div>
+        </div>
+
+        <div class="note-box">
+          <strong>原理小筆記</strong>
+          <ul>
+            <li><strong>條件是「是／否」布林值</strong>：像「碰到星星？」這種感應積木，每次檢查只會回傳「成立（true）」或「不成立（false）」。</li>
+            <li><strong>碰撞常看距離與重疊</strong>：兩個物件中心距離小於半徑和，或方塊區域重疊，就代表發生碰撞。</li>
+            <li><strong>先危險後得分</strong>：寫遊戲規則時，通常會先判斷是否撞到障礙物或邊界，再決定得分或彈回。</li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "laps_scratch_lab_completed_v1";
+    const UNIT_ID = "collision-detect";
+
+    const canvas = document.getElementById("collideCanvas");
+    const ctx = canvas.getContext("2d");
+
+    const state = {
+      px: 120,
+      py: 240,
+      pr: 24,
+      goal: { x: 490, y: 120, r: 28 },
+      danger: { x: 310, y: 240, w: 90, h: 90 },
+      score: 0,
+      wasTouchingGoal: false,
+      showRange: true,
+      dragging: false
+    };
+
+    function dist(x1, y1, x2, y2) {
+      return Math.hypot(x2 - x1, y2 - y1);
+    }
+
+    function circleRectDist(cx, cy, r, rx, ry, rw, rh) {
+      const closestX = Math.max(rx, Math.min(cx, rx + rw));
+      const closestY = Math.max(ry, Math.min(cy, ry + rh));
+      return {
+        d: Math.round(dist(cx, cy, closestX, closestY)),
+        hit: dist(cx, cy, closestX, closestY) < r
+      };
+    }
+
+    function checkCollisions() {
+      const dGoal = Math.round(dist(state.px, state.py, state.goal.x, state.goal.y));
+      const hitGoal = dGoal < state.pr + state.goal.r;
+
+      const dangerInfo = circleRectDist(
+        state.px,
+        state.py,
+        state.pr,
+        state.danger.x,
+        state.danger.y,
+        state.danger.w,
+        state.danger.h
+      );
+
+      const hitEdge =
+        state.px - state.pr <= 6 ||
+        state.px + state.pr >= canvas.width - 6 ||
+        state.py - state.pr <= 6 ||
+        state.py + state.pr >= canvas.height - 6;
+
+      if (hitGoal && !state.wasTouchingGoal) {
+        state.score += 10;
+        // 碰到星星後隨機換新位置
+        state.goal.x = 90 + Math.floor(Math.random() * (canvas.width - 180));
+        state.goal.y = 80 + Math.floor(Math.random() * (canvas.height - 160));
+      }
+      state.wasTouchingGoal = hitGoal;
+
+      return { hitGoal, hitDanger: dangerInfo.hit, hitEdge, dGoal, dDanger: dangerInfo.d };
+    }
+
+    function updateUI(info) {
+      document.getElementById("scoreBadge").textContent = `得分：${info.score ?? state.score}`;
+
+      const cardGoal = document.getElementById("card-goal");
+      const cardDanger = document.getElementById("card-danger");
+      const cardEdge = document.getElementById("card-edge");
+
+      cardGoal.className = `cond-card ${info.hitGoal ? "hit-goal" : ""}`;
+      cardDanger.className = `cond-card ${info.hitDanger ? "hit-danger" : ""}`;
+      cardEdge.className = `cond-card ${info.hitEdge ? "hit-edge" : ""}`;
+
+      document.getElementById("res-goal").textContent = info.hitGoal
+        ? "狀態：成立！碰到星星，得分 +10！"
+        : "狀態：未成立（拖曳角色靠近星星）";
+
+      document.getElementById("res-danger").textContent = info.hitDanger
+        ? "狀態：成立！警告，碰到紅色障礙物！"
+        : "狀態：未成立（安全）";
+
+      document.getElementById("res-edge").textContent = info.hitEdge
+        ? "狀態：成立！已碰到舞台邊緣！"
+        : "狀態：未成立（在舞台內）";
+
+      document.getElementById("m-pos").textContent = `(${Math.round(state.px)}, ${Math.round(state.py)})`;
+      document.getElementById("m-dist-goal").textContent = `${info.dGoal} px`;
+      document.getElementById("m-dist-danger").textContent = `${info.dDanger} px`;
+
+      const activeList = [];
+      if (info.hitGoal) activeList.push("星星");
+      if (info.hitDanger) activeList.push("障礙");
+      if (info.hitEdge) activeList.push("邊緣");
+      document.getElementById("m-active").textContent = activeList.length ? activeList.join("、") : "無";
+    }
+
+    function drawStage(info) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // 邊界警告框
+      ctx.save();
+      ctx.strokeStyle = info.hitEdge ? "#EAB308" : "#D4D4D8";
+      ctx.lineWidth = info.hitEdge ? 6 : 2;
+      ctx.strokeRect(4, 4, canvas.width - 8, canvas.height - 8);
+
+      // 紅色障礙物
+      ctx.fillStyle = info.hitDanger ? "#EF4444" : "#FCA5A5";
+      ctx.strokeStyle = "#18181B";
+      ctx.lineWidth = 3;
+      ctx.fillRect(state.danger.x, state.danger.y, state.danger.w, state.danger.h);
+      ctx.strokeRect(state.danger.x, state.danger.y, state.danger.w, state.danger.h);
+      ctx.fillStyle = "#18181B";
+      ctx.font = "bold 13px sans-serif";
+      ctx.fillText("障礙物", state.danger.x + 24, state.danger.y + 50);
+
+      // 目標星星
+      if (state.showRange) {
+        ctx.strokeStyle = "#22C55E";
+        ctx.setLineDash([5, 5]);
+        ctx.beginPath();
+        ctx.arc(state.goal.x, state.goal.y, state.goal.r + state.pr, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      ctx.fillStyle = "#FACC15";
+      ctx.strokeStyle = "#18181B";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(state.goal.x, state.goal.y, state.goal.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#18181B";
+      ctx.font = "bold 14px sans-serif";
+      ctx.fillText("★", state.goal.x - 7, state.goal.y + 5);
+
+      // 玩家角色
+      if (state.showRange) {
+        ctx.strokeStyle = "#2563EB";
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.arc(state.px, state.py, state.pr, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      ctx.fillStyle = "#FB923C";
+      ctx.strokeStyle = "#18181B";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(state.px, state.py, state.pr - 4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "#18181B";
+      ctx.font = "bold 12px sans-serif";
+      ctx.fillText("角色", state.px - 12, state.py + 4);
+      ctx.restore();
+    }
+
+    function renderAll() {
+      const info = checkCollisions();
+      updateUI(info);
+      drawStage(info);
+    }
+
+    function moveBy(dx, dy) {
+      state.px = Math.max(state.pr, Math.min(canvas.width - state.pr, state.px + dx));
+      state.py = Math.max(state.pr, Math.min(canvas.height - state.pr, state.py + dy));
+      renderAll();
+    }
+
+    canvas.addEventListener("pointerdown", (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const x = (e.clientX - rect.left) * (canvas.width / rect.width);
+      const y = (e.clientY - rect.top) * (canvas.height / rect.height);
+      state.dragging = true;
+      state.px = Math.max(state.pr, Math.min(canvas.width - state.pr, x));
+      state.py = Math.max(state.pr, Math.min(canvas.height - state.pr, y));
+      renderAll();
+    });
+
+    window.addEventListener("pointermove", (e) => {
+      if (!state.dragging) return;
+      const rect = canvas.getBoundingClientRect();
+      const x = (e.clientX - rect.left) * (canvas.width / rect.width);
+      const y = (e.clientY - rect.top) * (canvas.height / rect.height);
+      state.px = Math.max(state.pr, Math.min(canvas.width - state.pr, x));
+      state.py = Math.max(state.pr, Math.min(canvas.height - state.pr, y));
+      renderAll();
+    });
+
+    window.addEventListener("pointerup", () => {
+      state.dragging = false;
+    });
+
+    document.querySelectorAll(".dpad button[data-move]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const dir = btn.dataset.move;
+        if (dir === "up") moveBy(0, -24);
+        if (dir === "down") moveBy(0, 24);
+        if (dir === "left") moveBy(-24, 0);
+        if (dir === "right") moveBy(24, 0);
+      });
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowUp" || e.key === "w" || e.key === "W") { e.preventDefault(); moveBy(0, -18); }
+      if (e.key === "ArrowDown" || e.key === "s" || e.key === "S") { e.preventDefault(); moveBy(0, 18); }
+      if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") { e.preventDefault(); moveBy(-18, 0); }
+      if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") { e.preventDefault(); moveBy(18, 0); }
+    });
+
+    document.getElementById("showRangeChk").addEventListener("change", (e) => {
+      state.showRange = e.target.checked;
+      renderAll();
+    });
+
+    document.getElementById("resetPosBtn").addEventListener("click", () => {
+      state.px = 120;
+      state.py = 240;
+      renderAll();
+    });
+
+    document.getElementById("markDoneBtn").addEventListener("click", () => {
+      try {
+        const list = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+        const set = new Set(Array.isArray(list) ? list : []);
+        set.add(UNIT_ID);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify([...set]));
+        alert("已記錄「條件判斷與碰撞感應」完成！");
+      } catch {
+        alert("已完成本單元體驗！");
+      }
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
