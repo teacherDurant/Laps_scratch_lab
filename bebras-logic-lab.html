@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UNIT 09｜Bebras 邏輯思維訓練｜Laps Scratch Lab</title>
+  <style>
+    :root {
+      --bg-cream: #FFFDF7;
+      --bg-card: #FFFFFF;
+      --ink: #18181B;
+      --muted: #52525B;
+      --accent-blue: #2563EB;
+      --accent-yellow: #FACC15;
+      --accent-pink: #F472B6;
+      --accent-green: #22C55E;
+      --accent-orange: #FB923C;
+      --border: 3px solid #18181B;
+      --shadow: 5px 5px 0px #18181B;
+      --shadow-sm: 3px 3px 0px #18181B;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+      background-color: var(--bg-cream);
+      background-image: radial-gradient(#D4D4D8 1.25px, transparent 1.25px);
+      background-size: 20px 20px;
+      color: var(--ink);
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 24px 20px 64px;
+    }
+
+    .topbar {
+      background: var(--bg-card);
+      border: var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .logo-box {
+      width: 56px;
+      height: 56px;
+      border: var(--border);
+      border-radius: 12px;
+      background: var(--accent-yellow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .logo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #FFFFFF;
+      padding: 4px;
+    }
+
+    .logo-fallback {
+      font-weight: 900;
+      font-size: 13px;
+      line-height: 1.1;
+      text-align: center;
+    }
+
+    .pill {
+      padding: 4px 10px;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 900;
+      background: var(--accent-yellow);
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+
+    .pill.blue { background: #DBEAFE; }
+    .pill.pink { background: var(--accent-pink); }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(20px, 3.2vw, 30px);
+      font-weight: 900;
+    }
+
+    .btn {
+      appearance: none;
+      border: 2.5px solid var(--ink);
+      background: var(--bg-card);
+      color: var(--ink);
+      font-weight: 800;
+      font-size: 13.5px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.08s ease, background 0.15s ease;
+    }
+
+    .btn:hover { transform: translate(-1px, -1px); }
+    .btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+    .btn.active { background: var(--accent-yellow); }
+    .btn.primary { background: var(--accent-blue); color: #FFFFFF; }
+    .btn.green { background: var(--accent-green); }
+
+    .layout-grid {
+      margin-top: 22px;
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 940px) {
+      .layout-grid { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--bg-card);
+      border: var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
+    .panel h2 {
+      margin: 0 0 10px;
+      font-size: 19px;
+      font-weight: 900;
+    }
+
+    .panel p {
+      margin: 0 0 12px;
+      color: var(--muted);
+      font-size: 14.5px;
+    }
+
+    .q-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .q-box {
+      background: #FFFBEB;
+      border: 2.5px solid var(--ink);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .q-meta {
+      font-size: 12px;
+      font-weight: 900;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .q-title {
+      font-size: 18px;
+      font-weight: 900;
+      margin: 0 0 8px;
+    }
+
+    .q-desc {
+      margin: 0 0 12px;
+      color: var(--ink);
+      font-size: 14.5px;
+    }
+
+    .visual-board {
+      background: #FFFFFF;
+      border: 2px solid var(--ink);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 12px;
+      font-size: 13.5px;
+      font-weight: 800;
+    }
+
+    .opts-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .opt-btn {
+      width: 100%;
+      justify-content: flex-start;
+      text-align: left;
+      background: #FFFFFF;
+    }
+
+    .opt-btn.selected { background: #FEF9C3; }
+    .opt-btn.correct { background: #DCFCE7; }
+    .opt-btn.wrong { background: #FEE2E2; }
+
+    .explain-box {
+      background: #F4F4F5;
+      border: 2px solid var(--ink);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 13.5px;
+      display: none;
+    }
+
+    .explain-box.show { display: block; }
+
+    .skill-card {
+      border: 2px solid var(--ink);
+      border-radius: 10px;
+      padding: 12px;
+      background: #FFFDF7;
+      margin-bottom: 10px;
+    }
+
+    .skill-card strong {
+      display: block;
+      font-size: 14.5px;
+      margin-bottom: 4px;
+    }
+
+    .skill-card span {
+      font-size: 13px;
+      color: var(--muted);
+      display: block;
+    }
+
+    .site-footer {
+      margin-top: 28px;
+      background: var(--bg-card);
+      border: var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      padding: 16px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .site-footer strong { color: var(--ink); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="logo-box" id="logoBox">
+          <span class="logo-fallback">龍安<br/>國小</span>
+        </div>
+        <div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:4px;">
+            <span class="pill">UNIT 09</span>
+            <span class="pill blue">邏輯與迴圈</span>
+            <span class="pill pink">Bebras 思維</span>
+          </div>
+          <h1>Bebras 邏輯思維訓練</h1>
+        </div>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <a class="btn" href="./index.html">← 回 Scratch 工坊首頁</a>
+        <a class="btn primary" href="./motion-engine-lab.html">下一單元：運動引擎 →</a>
+      </div>
+    </header>
+
+    <div class="layout-grid">
+      <!-- 左側：互動邏輯推演題 -->
+      <section class="panel">
+        <h2>🧠 互動式邏輯推演挑戰</h2>
+        <p>先看清楚規則與條件，選一個你認為合理的答案，再按「檢查答案與看解析」一起拆解推論過程：</p>
+
+        <div class="q-tabs" id="qTabs">
+          <button class="btn active" type="button" data-q="0">第 1 題：開關與條件規則</button>
+          <button class="btn" type="button" data-q="1">第 2 題：指令序列與路線</button>
+          <button class="btn" type="button" data-q="2">第 3 題：逆向推敲初始值</button>
+        </div>
+
+        <div class="q-box" id="qBox"></div>
+      </section>
+
+      <!-- 右側：Bebras 思維重點 -->
+      <div>
+        <section class="panel">
+          <h2>💡 邏輯訓練四個核心習慣</h2>
+
+          <div class="skill-card">
+            <strong>1. 先讀「條件」，再看「動作」</strong>
+            <span>看清楚什麼情況才會觸發，避免只憑直覺猜測。</span>
+          </div>
+
+          <div class="skill-card">
+            <strong>2. 一步一步追蹤狀態變化</strong>
+            <span>把變數、位置或開關狀態寫下來，每走一步就更新一次。</span>
+          </div>
+
+          <div class="skill-card">
+            <strong>3. 檢查「例外與邊界」</strong>
+            <span>想想看：剛好相等、數值為 0、或沒走到終點時會發生什麼事？</span>
+          </div>
+
+          <div class="skill-card">
+            <strong>4. 遇到卡關就反推回去</strong>
+            <span>從目標結果往回推，往往能更快找出正確的起點或步驟。</span>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <footer class="site-footer">
+      <div><strong>龍安國小</strong>｜UNIT 09 Bebras 邏輯思維訓練</div>
+      <div>創作者：<strong>龍安資訊黃詠澂老師</strong></div>
+    </footer>
+  </div>
+
+  <script>
+    const SCHOOL_LOGO_URL = "./longan-logo.png";
+
+    const QUESTIONS = [
+      {
+        meta: "題型一：條件與開關邏輯",
+        title: "智慧燈泡開關規則",
+        desc: "走廊上有兩個開關 A 與 B。規則是：只有當「A 是開啟」且「B 是關閉」時，燈泡才會亮起。現在 A 是開啟、B 是開啟，燈泡的狀態是什麼？",
+        board: "開關 A：開啟（ON） ｜ 開關 B：開啟（ON） ｜ 燈泡亮起條件：A = 開啟 且 B = 關閉",
+        options: [
+          "燈泡會亮起",
+          "燈泡不會亮起",
+          "燈泡會忽明忽暗"
+        ],
+        answer: 1,
+        explain: "規則要求「A 開啟」與「B 關閉」兩個條件同時成立。現在 B 是開啟，不符合「B 關閉」，所以燈泡不會亮起。"
+      },
+      {
+        meta: "題型二：指令順序追蹤",
+        title: "機器人走到終點前一步",
+        desc: "機器人面向北方（上方），依序執行指令：前進 2 格 → 右轉 90 度 → 前進 1 格 → 左轉 90 度。最後機器人面向哪一個方向？",
+        board: "起點朝向：北（↑） → 右轉 90° 變為：東（→） → 左轉 90° 變回：？",
+        options: [
+          "面向東方（右）",
+          "面向北方（上）",
+          "面向南方（下）"
+        ],
+        answer: 1,
+        explain: "原本朝北，右轉 90 度變成朝東，接著再左轉 90 度又轉回朝北；前進格數只改變位置，不會改變面朝方向。"
+      },
+      {
+        meta: "題型三：逆向推演",
+        title: "神秘數字機的起點",
+        desc: "一台機器人的程式是：先把數字「加 5」，再「乘以 2」。如果最後得到的結果是 20，原本輸入的數字是多少？",
+        board: "輸入數字 ？ ──►（+ 5）──►（× 2）──► 輸出：20",
+        options: [
+          "5",
+          "10",
+          "15"
+        ],
+        answer: 0,
+        explain: "從結果 20 往回推：最後一步是乘以 2 得到 20，所以前一步是 20 ÷ 2 = 10；再往前推一步是加 5 得到 10，所以原本的數字是 10 - 5 = 5。"
+      }
+    ];
+
+    let qIdx = 0;
+    let selectedOpt = null;
+    let revealed = false;
+
+    function initLogo() {
+      const box = document.getElementById("logoBox");
+      if (!box || !SCHOOL_LOGO_URL) return;
+      const img = document.createElement("img");
+      img.src = SCHOOL_LOGO_URL;
+      img.alt = "龍安國小 LOGO";
+      img.onerror = () => img.remove();
+      box.innerHTML = "";
+      box.appendChild(img);
+    }
+
+    function renderQuestion() {
+      const q = QUESTIONS[qIdx];
+      const box = document.getElementById("qBox");
+
+      const optsHtml = q.options.map((text, idx) => {
+        let cls = "btn opt-btn";
+        if (revealed) {
+          if (idx === q.answer) cls += " correct";
+          else if (idx === selectedOpt) cls += " wrong";
+        } else if (idx === selectedOpt) {
+          cls += " selected";
+        }
+        return `<button class="${cls}" type="button" data-opt="${idx}">${text}</button>`;
+      }).join("");
+
+      box.innerHTML = `
+        <div class="q-meta">${q.meta}</div>
+        <h3 class="q-title">${q.title}</h3>
+        <p class="q-desc">${q.desc}</p>
+        <div class="visual-board">${q.board}</div>
+        <div class="opts-list" id="optsList">${optsHtml}</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn green" id="checkBtn" type="button">檢查答案與看解析</button>
+          <button class="btn" id="clearBtn" type="button">重選這題</button>
+        </div>
+        <div class="explain-box ${revealed ? "show" : ""}" id="explainBox">
+          <strong>解析：</strong>${q.explain}
+        </div>
+      `;
+
+      document.getElementById("optsList").addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-opt]");
+        if (!btn || revealed) return;
+        selectedOpt = Number(btn.dataset.opt);
+        renderQuestion();
+      });
+
+      document.getElementById("checkBtn").addEventListener("click", () => {
+        if (selectedOpt === null) {
+          alert("請先點選一個選項再檢查答案喔！");
+          return;
+        }
+        revealed = true;
+        renderQuestion();
+      });
+
+      document.getElementById("clearBtn").addEventListener("click", () => {
+        selectedOpt = null;
+        revealed = false;
+        renderQuestion();
+      });
+    }
+
+    document.getElementById("qTabs").addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-q]");
+      if (!btn) return;
+      qIdx = Number(btn.dataset.q);
+      selectedOpt = null;
+      revealed = false;
+      document.querySelectorAll("#qTabs .btn").forEach((b) => b.classList.toggle("active", b === btn));
+      renderQuestion();
+    });
+
+    initLogo();
+    renderQuestion();
+  </script>
+</body>
+</html>
