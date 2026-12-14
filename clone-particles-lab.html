@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>分身與粒子特效｜Laps Scratch Lab</title>
+  <style>
+    :root {
+      --bg-cream: #FFFDF7;
+      --bg-card: #FFFFFF;
+      --ink: #18181B;
+      --muted: #52525B;
+      --accent-blue: #2563EB;
+      --accent-yellow: #FACC15;
+      --accent-pink: #F472B6;
+      --accent-green: #22C55E;
+      --accent-orange: #FB923C;
+      --border: 3px solid #18181B;
+      --shadow: 5px 5px 0px #18181B;
+      --shadow-sm: 3px 3px 0px #18181B;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+      background-color: var(--bg-cream);
+      background-image: radial-gradient(#D4D4D8 1.25px, transparent 1.25px);
+      background-size: 20px 20px;
+      color: var(--ink);
+      line-height: 1.55;
+    }
+
+    .wrap {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 20px 18px 56px;
+    }
+
+    .topbar {
+      background: var(--bg-card);
+      border: var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      padding: 4px 10px;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 900;
+      background: var(--accent-yellow);
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+
+    .pill.pink { background: var(--accent-pink); }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(20px, 3vw, 28px);
+      font-weight: 900;
+    }
+
+    .btn {
+      appearance: none;
+      border: 2.5px solid var(--ink);
+      background: var(--bg-card);
+      color: var(--ink);
+      font-weight: 800;
+      font-size: 13px;
+      padding: 8px 13px;
+      border-radius: 10px;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn:hover { transform: translate(-1px, -1px); }
+    .btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+    .btn.primary { background: var(--accent-blue); color: #fff; }
+    .btn.green { background: var(--accent-green); }
+    .btn.yellow { background: var(--accent-yellow); }
+    .btn.active { background: var(--accent-yellow); }
+
+    .layout {
+      margin-top: 20px;
+      display: grid;
+      grid-template-columns: 315px 1fr 310px;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 1040px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--bg-card);
+      border: var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px;
+    }
+
+    .panel h2 {
+      margin: 0 0 12px;
+      font-size: 16px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .block-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .s-block {
+      background: #FFAB19;
+      color: var(--ink);
+      border: 2.5px solid var(--ink);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-weight: 800;
+      font-size: 13px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .s-block.motion { background: #4C97FF; color: #fff; }
+    .s-block.looks { background: #9966FF; color: #fff; }
+
+    .mode-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    canvas {
+      width: 100%;
+      max-width: 640px;
+      aspect-ratio: 4 / 3;
+      display: block;
+      margin: 0 auto;
+      border: var(--border);
+      border-radius: 12px;
+      background: #18181B;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .metric-card {
+      border: 2.5px solid var(--ink);
+      border-radius: 10px;
+      padding: 10px;
+      background: #F4F4F5;
+    }
+
+    .metric-card.highlight { background: #DCFCE7; }
+
+    .metric-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    .metric-val {
+      font-size: 18px;
+      font-weight: 900;
+      margin-top: 2px;
+    }
+
+    .note-box {
+      background: #FFFBEB;
+      border: 2.5px solid var(--ink);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 13.5px;
+    }
+
+    .note-box ul {
+      margin: 6px 0 0;
+      padding-left: 18px;
+    }
+
+    .note-box li { margin-bottom: 5px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <div class="topbar-left">
+        <a class="btn" href="./index.html">← 回單元大廳</a>
+        <span class="pill">UNIT 06</span>
+        <h1>分身與粒子特效</h1>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn primary" id="spawnBtn" type="button">建立一批分身</button>
+        <button class="btn" id="clearBtn" type="button">清除分身</button>
+        <button class="btn green" id="markDoneBtn" type="button">✓ 標記本單元完成</button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <!-- 左側：Scratch 分身積木 -->
+      <aside class="panel">
+        <h2>
+          <span>分身積木腳本</span>
+          <span class="pill pink" id="modeBadge">模式：煙火</span>
+        </h2>
+
+        <div class="block-stack">
+          <div class="s-block">建立 [自己] 的分身</div>
+          <div class="s-block">當分身產生時</div>
+          <div class="s-block motion">依照速度與方向移動分身</div>
+          <div class="s-block looks">隨時間縮小或變淡</div>
+          <div class="s-block">生命結束 → 刪除分身</div>
+        </div>
+
+        <p style="margin:12px 0 0; font-size:12.5px; color:var(--muted);">
+          💡 提示：在黑色舞台上<strong>點擊或拖曳滑鼠</strong>，就能在該位置建立許多分身粒子！
+        </p>
+      </aside>
+
+      <!-- 中間：粒子舞台 -->
+      <main class="panel">
+        <div class="mode-row">
+          <button class="btn active" type="button" data-mode="firework">🎆 煙火分身</button>
+          <button class="btn" type="button" data-mode="stardust">✨ 星塵分身</button>
+          <button class="btn" type="button" data-mode="rain">🌧️ 雨滴分身</button>
+        </div>
+
+        <canvas id="cloneCanvas" width="640" height="480"></canvas>
+      </main>
+
+      <!-- 右側：分身統計與原理 -->
+      <aside class="panel">
+        <h2><span>分身生命週期讀數</span></h2>
+
+        <div class="metrics">
+          <div class="metric-card highlight">
+            <div class="metric-label">目前分身數</div>
+            <div class="metric-val" id="m-active">0</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">累計產生</div>
+            <div class="metric-val" id="m-created">0</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">累計刪除</div>
+            <div class="metric-val" id="m-deleted">0</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">特效模式</div>
+            <div class="metric-val" id="m-mode">煙火</div>
+          </div>
+        </div>
+
+        <div class="note-box">
+          <strong>原理小筆記</strong>
+          <ul>
+            <li><strong>一個角色、多個分身</strong>：不用替每一顆星星或火花都建一個新角色，用「建立分身」就能大量複製行為。</li>
+            <li><strong>各自擁有獨立狀態</strong>：每個分身都有自己的位置、速度與剩餘壽命，互不干擾。</li>
+            <li><strong>用完記得刪除分身</strong>：粒子消失或飛出舞台後要執行「刪除分身」，才能避免分身越積越多拖慢舞台。</li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "laps_scratch_lab_completed_v1";
+    const UNIT_ID = "clone-particles";
+
+    const canvas = document.getElementById("cloneCanvas");
+    const ctx = canvas.getContext("2d");
+
+    const COLORS = ["#FACC15", "#F472B6", "#38BDF8", "#4ADE80", "#FB923C", "#C084FC"];
+
+    const state = {
+      mode: "firework",
+      clones: [],
+      createdTotal: 0,
+      deletedTotal: 0,
+      pointerDown: false,
+      lastSpawn: 0
+    };
+
+    function spawnBurst(x, y, count = 18) {
+      for (let i = 0; i < count; i++) {
+        let vx = 0, vy = 0, life = 55, r = 5;
+        if (state.mode === "firework") {
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.25;
+          const speed = 1.5 + Math.random() * 4.2;
+          vx = Math.cos(angle) * speed;
+          vy = Math.sin(angle) * speed;
+          life = 45 + Math.floor(Math.random() * 25);
+          r = 4 + Math.random() * 3;
+        } else if (state.mode === "stardust") {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 0.5 + Math.random() * 1.8;
+          vx = Math.cos(angle) * speed;
+          vy = Math.sin(angle) * speed - 0.6;
+          life = 65 + Math.floor(Math.random() * 30);
+          r = 3 + Math.random() * 3.5;
+        } else {
+          vx = (Math.random() - 0.5) * 0.8;
+          vy = 3.5 + Math.random() * 3.5;
+          life = 60 + Math.floor(Math.random() * 25);
+          r = 3.5;
+        }
+
+        state.clones.push({
+          x,
+          y,
+          vx,
+          vy,
+          r,
+          life,
+          maxLife: life,
+          color: COLORS[Math.floor(Math.random() * COLORS.length)]
+        });
+        state.createdTotal += 1;
+      }
+    }
+
+    function updateClones() {
+      const next = [];
+      for (const c of state.clones) {
+        if (state.mode === "firework") {
+          c.vy += 0.08; // 模擬重力
+        }
+        c.x += c.vx;
+        c.y += c.vy;
+        c.life -= 1;
+
+        const outOfBounds = c.x < -20 || c.x > canvas.width + 20 || c.y < -20 || c.y > canvas.height + 20;
+        if (c.life <= 0 || outOfBounds) {
+          state.deletedTotal += 1;
+        } else {
+          next.push(c);
+        }
+      }
+      state.clones = next;
+    }
+
+    function drawStage() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // 舞台中央母體角色提示
+      ctx.save();
+      ctx.strokeStyle = "rgba(255,255,255,0.12)";
+      ctx.setLineDash([6, 6]);
+      ctx.strokeRect(16, 16, canvas.width - 32, canvas.height - 32);
+      ctx.setLineDash([]);
+
+      for (const c of state.clones) {
+        const ratio = Math.max(0, c.life / c.maxLife);
+        ctx.globalAlpha = ratio;
+        ctx.fillStyle = c.color;
+        ctx.beginPath();
+        if (state.mode === "rain") {
+          ctx.fillRect(c.x, c.y, 2.5, 12);
+        } else {
+          ctx.arc(c.x, c.y, Math.max(1.5, c.r * ratio), 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      ctx.restore();
+
+      document.getElementById("m-active").textContent = `${state.clones.length}`;
+      document.getElementById("m-created").textContent = `${state.createdTotal}`;
+      document.getElementById("m-deleted").textContent = `${state.deletedTotal}`;
+    }
+
+    function loop() {
+      updateClones();
+      drawStage();
+      requestAnimationFrame(loop);
+    }
+
+    function getCanvasPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: (e.clientX - rect.left) * (canvas.width / rect.width),
+        y: (e.clientY - rect.top) * (canvas.height / rect.height)
+      };
+    }
+
+    canvas.addEventListener("pointerdown", (e) => {
+      state.pointerDown = true;
+      const pos = getCanvasPos(e);
+      spawnBurst(pos.x, pos.y, 20);
+    });
+
+    canvas.addEventListener("pointermove", (e) => {
+      if (!state.pointerDown) return;
+      const now = performance.now();
+      if (now - state.lastSpawn < 70) return;
+      state.lastSpawn = now;
+      const pos = getCanvasPos(e);
+      spawnBurst(pos.x, pos.y, 8);
+    });
+
+    window.addEventListener("pointerup", () => {
+      state.pointerDown = false;
+    });
+
+    document.querySelectorAll("button[data-mode]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.mode = btn.dataset.mode;
+        document.querySelectorAll("button[data-mode]").forEach((b) => {
+          b.classList.toggle("active", b === btn);
+        });
+        const names = { firework: "煙火", stardust: "星塵", rain: "雨滴" };
+        document.getElementById("modeBadge").textContent = `模式：${names[state.mode]}`;
+        document.getElementById("m-mode").textContent = names[state.mode];
+      });
+    });
+
+    document.getElementById("spawnBtn").addEventListener("click", () => {
+      const x = 120 + Math.random() * (canvas.width - 240);
+      const y = 100 + Math.random() * (canvas.height - 200);
+      spawnBurst(x, y, 22);
+    });
+
+    document.getElementById("clearBtn").addEventListener("click", () => {
+      state.deletedTotal += state.clones.length;
+      state.clones = [];
+    });
+
+    document.getElementById("markDoneBtn").addEventListener("click", () => {
+      try {
+        const list = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+        const set = new Set(Array.isArray(list) ? list : []);
+        set.add(UNIT_ID);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify([...set]));
+        alert("已記錄「分身與粒子特效」完成！");
+      } catch {
+        alert("已完成本單元體驗！");
+      }
+    });
+
+    spawnBurst(canvas.width / 2, canvas.height / 2 - 20, 24);
+    loop();
+  </script>
+</body>
+</html>
