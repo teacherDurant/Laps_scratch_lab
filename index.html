@@ -14,16 +14,13 @@
       --accent-yellow: #FACC15;
       --accent-pink: #F472B6;
       --accent-green: #22C55E;
-      --accent-purple: #8B5CF6;
       --border: 3px solid #18181B;
       --shadow: 5px 5px 0px #18181B;
       --shadow-sm: 3px 3px 0px #18181B;
       --radius: 14px;
     }
 
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
       margin: 0;
@@ -41,7 +38,6 @@
       padding: 28px 20px 64px;
     }
 
-    /* 頂部街機工坊橫幅 */
     .hero {
       background: var(--bg-card);
       border: var(--border);
@@ -120,7 +116,6 @@
       transition: width 0.25s ease;
     }
 
-    /* 篩選列 */
     .toolbar {
       margin-top: 24px;
       display: flex;
@@ -154,25 +149,11 @@
       gap: 6px;
     }
 
-    .btn:hover {
-      transform: translate(-1px, -1px);
-    }
+    .btn:hover { transform: translate(-1px, -1px); }
+    .btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+    .btn.active { background: var(--accent-yellow); }
+    .btn.primary { background: var(--accent-blue); color: #FFFFFF; }
 
-    .btn:active {
-      transform: translate(2px, 2px);
-      box-shadow: 1px 1px 0 var(--ink);
-    }
-
-    .btn.active {
-      background: var(--accent-yellow);
-    }
-
-    .btn.primary {
-      background: var(--accent-blue);
-      color: #FFFFFF;
-    }
-
-    /* 單元卡片網格 */
     .grid {
       margin-top: 20px;
       display: grid;
@@ -217,9 +198,7 @@
       background: #F4F4F5;
     }
 
-    .status-tag.done {
-      background: var(--accent-green);
-    }
+    .status-tag.done { background: var(--accent-green); }
 
     .card h2 {
       margin: 10px 0 6px;
@@ -261,40 +240,6 @@
       font-size: 13px;
       font-weight: 800;
     }
-
-    /* 擴充說明區塊 */
-    .expand-box {
-      margin-top: 32px;
-      background: var(--bg-card);
-      border: var(--border);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
-      padding: 22px 24px;
-    }
-
-    .expand-box h3 {
-      margin: 0 0 8px;
-      font-size: 18px;
-      font-weight: 900;
-    }
-
-    .expand-box ol {
-      margin: 8px 0 0;
-      padding-left: 20px;
-    }
-
-    .expand-box li {
-      margin-bottom: 6px;
-      font-size: 14px;
-    }
-
-    code {
-      background: #F4F4F5;
-      border: 1.5px solid var(--ink);
-      border-radius: 5px;
-      padding: 1px 6px;
-      font-weight: 700;
-    }
   </style>
 </head>
 <body>
@@ -307,7 +252,7 @@
           <span class="badge green">可持續擴充</span>
         </div>
         <h1>Laps Scratch 互動教學工坊</h1>
-        <p>透過視覺化舞台、即時數值與 Scratch 積木對照，把抽象的數學與程式邏輯變成看得見、摸得著的互動實驗。</p>
+        <p>透過視覺化舞台、即時數值與 Scratch 積木對照，把抽象的數學、坐標與程式邏輯變成看得見、摸得著的互動實驗。</p>
       </div>
 
       <div class="progress-box">
@@ -321,62 +266,102 @@
     <div class="toolbar">
       <div class="filter-group" id="filterGroup">
         <button class="btn active" data-category="全部">全部單元</button>
-        <button class="btn" data-category="數學與畫筆">數學與畫筆</button>
         <button class="btn" data-category="動作與坐標">動作與坐標</button>
+        <button class="btn" data-category="數學與畫筆">數學與畫筆</button>
         <button class="btn" data-category="邏輯與迴圈">邏輯與迴圈</button>
+        <button class="btn" data-category="資料與分身">資料與分身</button>
       </div>
       <button class="btn" id="resetProgressBtn" type="button">重設學習進度</button>
     </div>
 
     <main class="grid" id="moduleGrid"></main>
-
-    <section class="expand-box">
-      <h3>如何日後新增新單元？（不改核心架構）</h3>
-      <ol>
-        <li>在 <code>modules/</code> 資料夾建立新的獨立單元檔案（例如 <code>modules/loops-polygon.js</code>）。</li>
-        <li>在 <code>js/modules-config.js</code> 的 <code>SCRATCH_MODULES</code> 陣列中加入新單元的資料物件。</li>
-        <li>將變更推送到 GitHub，首頁卡片與工作台就會自動載入新單元。</li>
-      </ol>
-    </section>
   </div>
 
   <script>
-    // 預設單元清單（若 js/modules-config.js 尚未建立或單檔開啟時會自動 fallback）
-    const DEFAULT_MODULES = [
-      {
-        id: "trig-circle",
-        code: "UNIT 01",
-        title: "三角函數與畫圓",
-        category: "數學與畫筆",
-        level: "★★☆ 進階視覺",
-        summary: "用半徑、角度與直角三角形理解 cos / sin 坐標計算，並觀察正多邊形逼近圓形。",
-        blocks: ["定位到 x: () y: ()", "算式 (cos / sin)", "畫筆落筆"],
-        url: "./viewer.html?module=trig-circle"
-      },
+    const SCRATCH_MODULES = [
       {
         id: "stage-coords",
-        code: "UNIT 02",
+        code: "UNIT 01",
         title: "舞台坐標系與角色面向",
         category: "動作與坐標",
         level: "★☆☆ 入門必學",
         summary: "掌握 480×360 舞台中心 (0, 0) 坐標與 Scratch 90° 方向制和數學角度的差異。",
         blocks: ["定位到 x: () y: ()", "面向 () 度", "移動 () 點"],
-        url: "./viewer.html?module=stage-coords"
+        url: "./stage-coords-lab.html"
       },
       {
         id: "loops-polygon",
-        code: "UNIT 03",
+        code: "UNIT 02",
         title: "重複迴圈與正多邊形",
         category: "邏輯與迴圈",
         level: "★★☆ 邏輯運算",
         summary: "透過「重複 n 次」與外角公式 360 ÷ n，觀察邊數增加時圖形如何變化。",
-        blocks: ["重複 () 次", "右轉 () 度", "變數設定"],
-        url: "./viewer.html?module=loops-polygon"
+        blocks: ["重複 () 次", "右轉 () 度", "落筆"],
+        url: "./loops-polygon-lab.html"
+      },
+      {
+        id: "trig-circle",
+        code: "UNIT 03",
+        title: "三角函數與畫圓",
+        category: "數學與畫筆",
+        level: "★★☆ 進階視覺",
+        summary: "用半徑、角度與直角三角形理解 cos / sin 坐標計算，並觀察繞圓描繪過程。",
+        blocks: ["定位到 x: () y: ()", "算式 (cos / sin)", "畫筆"],
+        url: "./trig-circle-lab.html"
+      },
+      {
+        id: "collision-detect",
+        code: "UNIT 04",
+        title: "條件判斷與碰撞感應",
+        category: "邏輯與迴圈",
+        level: "★★☆ 互動規則",
+        summary: "拖曳角色測試碰到星星、障礙物或舞台邊緣，觀察條件成立時的分支反應。",
+        blocks: ["如果...那麼", "碰到 ()？", "變數改變"],
+        url: "./collision-lab.html"
+      },
+      {
+        id: "list-bubble-sort",
+        code: "UNIT 05",
+        title: "變數、清單與氣泡排序",
+        category: "資料與分身",
+        level: "★★★ 演算法視覺",
+        summary: "用長條圖與清單格子呈現相鄰比大小與交換，理解變數索引與清單操作。",
+        blocks: ["清單第 () 項", "變數 i", "如果...那麼"],
+        url: "./list-sort-lab.html"
+      },
+      {
+        id: "clone-particles",
+        code: "UNIT 06",
+        title: "分身與粒子特效",
+        category: "資料與分身",
+        level: "★★★ 進階特效",
+        summary: "切換煙火、星塵與雨滴模式，觀察大量分身的產生、移動與生命結束刪除。",
+        blocks: ["建立分身", "當分身產生時", "刪除分身"],
+        url: "./clone-particles-lab.html"
+      },
+      {
+        id: "broadcast-fsm",
+        code: "UNIT 07",
+        title: "廣播訊號與狀態機流程",
+        category: "邏輯與迴圈",
+        level: "★★★ 專案架構",
+        summary: "透過廣播訊號切換標題、遊玩、暫停與結算狀態，讓多人合作或大型作品不混亂。",
+        blocks: ["廣播 ()", "當收到 ()", "狀態變數"],
+        url: "./broadcast-fsm-lab.html"
+      },
+      {
+        id: "seamless-map",
+        code: "UNIT 08",
+        title: "地圖無縫接軌切換",
+        category: "動作與坐標",
+        level: "★★★ 實戰技巧",
+        summary: "穿越舞台邊界時同步切換相鄰地圖並換算對側坐標，解決學生最常卡關的換圖定位。",
+        blocks: ["碰到邊緣", "切換地圖", "定位到 x: () y: ()"],
+        url: "./seamless-map-lab.html"
       }
     ];
 
     const STORAGE_KEY = "laps_scratch_lab_completed_v1";
-    let modulesList = DEFAULT_MODULES;
     let activeCategory = "全部";
 
     function getCompletedSet() {
@@ -390,8 +375,8 @@
 
     function updateProgress() {
       const doneSet = getCompletedSet();
-      const total = modulesList.length;
-      const doneCount = modulesList.filter((m) => doneSet.has(m.id)).length;
+      const total = SCRATCH_MODULES.length;
+      const doneCount = SCRATCH_MODULES.filter((m) => doneSet.has(m.id)).length;
       document.getElementById("progressText").textContent = `學習進度：${doneCount} / ${total} 完成`;
       const pct = total > 0 ? Math.round((doneCount / total) * 100) : 0;
       document.getElementById("progressFill").style.width = `${pct}%`;
@@ -401,8 +386,8 @@
       const grid = document.getElementById("moduleGrid");
       const doneSet = getCompletedSet();
       const filtered = activeCategory === "全部"
-        ? modulesList
-        : modulesList.filter((m) => m.category === activeCategory);
+        ? SCRATCH_MODULES
+        : SCRATCH_MODULES.filter((m) => m.category === activeCategory);
 
       grid.innerHTML = filtered.map((mod) => {
         const isDone = doneSet.has(mod.id);
@@ -444,19 +429,8 @@
       renderCards();
     });
 
-    // 嘗試載入外部設定檔 js/modules-config.js（若存在則覆蓋預設清單）
-    (async () => {
-      try {
-        const mod = await import("./js/modules-config.js");
-        if (Array.isArray(mod.SCRATCH_MODULES) && mod.SCRATCH_MODULES.length > 0) {
-          modulesList = mod.SCRATCH_MODULES;
-        }
-      } catch {
-        // 尚未建立外部設定檔時，安全使用內建 DEFAULT_MODULES
-      }
-      updateProgress();
-      renderCards();
-    })();
+    updateProgress();
+    renderCards();
   </script>
 </body>
 </html>
