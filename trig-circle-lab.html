@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>三角函數與畫圓｜Laps Scratch Lab</title>
+  <style>
+    :root {
+      --bg-cream: #FFFDF7;
+      --bg-card: #FFFFFF;
+      --ink: #18181B;
+      --muted: #52525B;
+      --accent-blue: #2563EB;
+      --accent-yellow: #FACC15;
+      --accent-pink: #F472B6;
+      --accent-green: #22C55E;
+      --accent-orange: #FB923C;
+      --border: 3px solid #18181B;
+      --shadow: 5px 5px 0px #18181B;
+      --shadow-sm: 3px 3px 0px #18181B;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+      background-color: var(--bg-cream);
+      background-image: radial-gradient(#D4D4D8 1.25px, transparent 1.25px);
+      background-size: 20px 20px;
+      color: var(--ink);
+      line-height: 1.55;
+    }
+
+    .wrap {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 20px 18px 56px;
+    }
+
+    .topbar {
+      background: var(--bg-card);
+      border: var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      padding: 4px 10px;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 900;
+      background: var(--accent-yellow);
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+
+    .pill.pink { background: var(--accent-pink); }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(20px, 3vw, 28px);
+      font-weight: 900;
+    }
+
+    .btn {
+      appearance: none;
+      border: 2.5px solid var(--ink);
+      background: var(--bg-card);
+      color: var(--ink);
+      font-weight: 800;
+      font-size: 13px;
+      padding: 8px 13px;
+      border-radius: 10px;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn:hover { transform: translate(-1px, -1px); }
+    .btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+    .btn.primary { background: var(--accent-blue); color: #fff; }
+    .btn.green { background: var(--accent-green); }
+    .btn.yellow { background: var(--accent-yellow); }
+
+    .layout {
+      margin-top: 20px;
+      display: grid;
+      grid-template-columns: 315px 1fr 315px;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 1040px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--bg-card);
+      border: var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px;
+    }
+
+    .panel h2 {
+      margin: 0 0 12px;
+      font-size: 16px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Scratch 積木樣式 */
+    .block-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .s-block {
+      background: #4C97FF;
+      color: #fff;
+      border: 2.5px solid var(--ink);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-weight: 800;
+      font-size: 13px;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.12s ease, outline 0.12s ease;
+    }
+
+    .s-block.pen { background: #0FBD8C; }
+    .s-block.ctrl { background: #FFAB19; color: var(--ink); }
+    .s-block.op { background: #59C059; }
+
+    .s-block.active {
+      outline: 4px solid var(--accent-yellow);
+      transform: scale(1.02);
+    }
+
+    .s-slot {
+      display: inline-block;
+      background: #fff;
+      color: var(--ink);
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      padding: 0 7px;
+      margin: 0 2px;
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .controls {
+      margin-top: 14px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .stage-box {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .stage-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    canvas {
+      width: 100%;
+      max-width: 640px;
+      aspect-ratio: 4 / 3;
+      display: block;
+      margin: 0 auto;
+      border: var(--border);
+      border-radius: 12px;
+      background: #FFFDF7;
+      cursor: pointer;
+      touch-action: none;
+    }
+
+    .sliders {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      background: #FEF9C3;
+      border: 2.5px solid var(--ink);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .slider-item label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent-blue);
+      cursor: pointer;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .metric-card {
+      border: 2.5px solid var(--ink);
+      border-radius: 10px;
+      padding: 10px;
+      background: #F4F4F5;
+    }
+
+    .metric-card.highlight { background: #DCFCE7; }
+    .metric-card.warm { background: #FFEDD5; }
+
+    .metric-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    .metric-val {
+      font-size: 18px;
+      font-weight: 900;
+      margin-top: 2px;
+    }
+
+    .note-box {
+      background: #FFFBEB;
+      border: 2.5px solid var(--ink);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 13.5px;
+    }
+
+    .note-box ul {
+      margin: 6px 0 0;
+      padding-left: 18px;
+    }
+
+    .note-box li { margin-bottom: 5px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <div class="topbar-left">
+        <a class="btn" href="./index.html">← 回單元大廳</a>
+        <span class="pill">UNIT 01</span>
+        <h1>三角函數與畫圓</h1>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn yellow" id="drawFullCircleBtn" type="button">一鍵畫出整圈圓</button>
+        <button class="btn green" id="markDoneBtn" type="button">✓ 標記本單元完成</button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <!-- 左側：Scratch 畫圓積木 -->
+      <aside class="panel">
+        <h2>
+          <span>畫圓積木邏輯</span>
+          <span class="pill pink" id="degBadge">θ = 0°</span>
+        </h2>
+
+        <div class="block-stack">
+          <div class="s-block pen">全部清除・落筆</div>
+          <div class="s-block ctrl">
+            角度 <span class="s-slot" id="slot-angle">0</span>°（半徑 <span class="s-slot" id="slot-r">110</span>）
+          </div>
+          <div class="s-block op" id="blk-cos">
+            x = 半徑 × [cos 之 <span class="s-slot" id="slot-a1">0</span>] → <span class="s-slot" id="slot-x">110</span>
+          </div>
+          <div class="s-block op" id="blk-sin">
+            y = 半徑 × [sin 之 <span class="s-slot" id="slot-a2">0</span>] → <span class="s-slot" id="slot-y">0</span>
+          </div>
+          <div class="s-block" id="blk-goto">
+            定位到 x: <span class="s-slot" id="slot-gx">110</span> y: <span class="s-slot" id="slot-gy">0</span>
+          </div>
+        </div>
+
+        <div class="controls">
+          <button class="btn primary" id="stepBtn" type="button">+15° 單步</button>
+          <button class="btn green" id="playBtn" type="button">自動繞圓</button>
+          <button class="btn" id="resetBtn" type="button">清除重來</button>
+        </div>
+
+        <p style="margin:12px 0 0; font-size:12.5px; color:var(--muted);">
+          💡 提示：直接<strong>點擊或拖曳舞台畫布</strong>也能改變角度 θ，藍色線是 x（cos），橘色線是 y（sin）！
+        </p>
+      </aside>
+
+      <!-- 中間：舞台畫布 -->
+      <main class="panel stage-box">
+        <div class="stage-toolbar">
+          <span style="font-weight:900; font-size:14px;">舞台畫布（圓心 (0, 0) 的直角三角形拆解）</span>
+          <label style="font-size:13px; font-weight:800; cursor:pointer;">
+            <input type="checkbox" id="showTriChk" checked /> 顯示 cos / sin 直角三角形
+          </label>
+        </div>
+
+        <canvas id="trigCanvas" width="640" height="480"></canvas>
+
+        <div class="sliders">
+          <div class="slider-item">
+            <label><span>角度 θ</span><span id="val-angle">0°</span></label>
+            <input type="range" id="range-angle" min="0" max="360" step="5" value="0" />
+          </div>
+          <div class="slider-item">
+            <label><span>圓半徑 r</span><span id="val-r">110</span></label>
+            <input type="range" id="range-r" min="40" max="150" step="5" value="110" />
+          </div>
+        </div>
+      </main>
+
+      <!-- 右側：即時三角函數數值與原理 -->
+      <aside class="panel">
+        <h2><span>即時三角函數讀數</span></h2>
+
+        <div class="metrics">
+          <div class="metric-card">
+            <div class="metric-label">cos(θ) 比例</div>
+            <div class="metric-val" id="m-cos">1.00</div>
+          </div>
+          <div class="metric-card warm">
+            <div class="metric-label">sin(θ) 比例</div>
+            <div class="metric-val" id="m-sin">0.00</div>
+          </div>
+          <div class="metric-card highlight">
+            <div class="metric-label">舞台 X（r·cosθ）</div>
+            <div class="metric-val" id="m-x">110</div>
+          </div>
+          <div class="metric-card highlight">
+            <div class="metric-label">舞台 Y（r·sinθ）</div>
+            <div class="metric-val" id="m-y">0</div>
+          </div>
+        </div>
+
+        <div class="note-box">
+          <strong>原理小筆記</strong>
+          <ul>
+            <li><strong>斜邊就是半徑 r</strong>：圓周上的點到圓心距離固定為 <code>r</code>，角度 <code>θ</code> 改變時，點會沿著圓周移動。</li>
+            <li><strong>cos 找左右、sin 找上下</strong>：在標準角度下，<code>x = r × cos(θ)</code> 控制水平位置，<code>y = r × sin(θ)</code> 控制垂直位置。</li>
+            <li><strong>把角度當計數器</strong>：在迴圈裡讓角度每次增加一點（例如 10° 或 15°）並定位到 <code>(x, y)</code>，就能連出一圈圓。</li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "laps_scratch_lab_completed_v1";
+    const UNIT_ID = "trig-circle";
+
+    const state = {
+      angle: 0,
+      radius: 110,
+      trail: [{ angle: 0, radius: 110 }],
+      showTri: true,
+      dragging: false,
+      playing: false
+    };
+
+    const canvas = document.getElementById("trigCanvas");
+    const ctx = canvas.getContext("2d");
+
+    function toCanvasX(lx) {
+      return canvas.width / 2 + lx;
+    }
+
+    function toCanvasY(ly) {
+      return canvas.height / 2 - ly;
+    }
+
+    function getCoords(deg = state.angle, r = state.radius) {
+      const rad = (deg * Math.PI) / 180;
+      const cosVal = Math.cos(rad);
+      const sinVal = Math.sin(rad);
+      const x = Math.round(r * cosVal);
+      const y = Math.round(r * sinVal);
+      return { x, y, cosVal, sinVal };
+    }
+
+    function syncUI() {
+      const { x, y, cosVal, sinVal } = getCoords();
+      document.getElementById("range-angle").value = state.angle;
+      document.getElementById("range-r").value = state.radius;
+
+      document.getElementById("val-angle").textContent = `${state.angle}°`;
+      document.getElementById("val-r").textContent = `${state.radius}`;
+      document.getElementById("degBadge").textContent = `θ = ${state.angle}°`;
+
+      document.getElementById("slot-angle").textContent = state.angle;
+      document.getElementById("slot-r").textContent = state.radius;
+      document.getElementById("slot-a1").textContent = state.angle;
+      document.getElementById("slot-a2").textContent = state.angle;
+      document.getElementById("slot-x").textContent = x;
+      document.getElementById("slot-y").textContent = y;
+      document.getElementById("slot-gx").textContent = x;
+      document.getElementById("slot-gy").textContent = y;
+
+      document.getElementById("m-cos").textContent = cosVal.toFixed(2);
+      document.getElementById("m-sin").textContent = sinVal.toFixed(2);
+      document.getElementById("m-x").textContent = `${x}`;
+      document.getElementById("m-y").textContent = `${y}`;
+    }
+
+    function drawCanvas() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      const cx = toCanvasX(0);
+      const cy = toCanvasY(0);
+
+      // 坐標軸
+      ctx.save();
+      ctx.strokeStyle = "#E4E4E7";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(0, cy);
+      ctx.lineTo(canvas.width, cy);
+      ctx.moveTo(cx, 0);
+      ctx.lineTo(cx, canvas.height);
+      ctx.stroke();
+
+      // 參考圓虛線
+      ctx.strokeStyle = "#D4D4D8";
+      ctx.setLineDash([5, 5]);
+      ctx.beginPath();
+      ctx.arc(cx, cy, state.radius, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // 畫筆軌跡
+      if (state.trail.length > 1) {
+        ctx.strokeStyle = "#2563EB";
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        state.trail.forEach((pt, idx) => {
+          const p = getCoords(pt.angle, pt.radius);
+          const px = toCanvasX(p.x);
+          const py = toCanvasY(p.y);
+          if (idx === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        });
+        ctx.stroke();
+      }
+
+      const { x, y } = getCoords();
+      const px = toCanvasX(x);
+      const py = toCanvasY(y);
+
+      if (state.showTri) {
+        // 水平鄰邊（x = r cos θ）
+        ctx.strokeStyle = "#2563EB";
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(px, cy);
+        ctx.stroke();
+
+        // 垂直對邊（y = r sin θ）
+        ctx.strokeStyle = "#EA580C";
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.moveTo(px, cy);
+        ctx.lineTo(px, py);
+        ctx.stroke();
+
+        // 半徑斜邊
+        ctx.strokeStyle = "#18181B";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(px, py);
+        ctx.stroke();
+
+        // 角度弧線
+        ctx.strokeStyle = "#DB2777";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        const rad = (state.angle * Math.PI) / 180;
+        ctx.arc(cx, cy, 28, 0, -rad, rad > 0);
+        ctx.stroke();
+      }
+
+      // 圓周點
+      ctx.fillStyle = "#FACC15";
+      ctx.strokeStyle = "#18181B";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(px, py, 8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function recordTrail() {
+      state.trail.push({ angle: state.angle, radius: state.radius });
+    }
+
+    function renderAll() {
+      syncUI();
+      drawCanvas();
+    }
+
+    function updateAngleFromPointer(clientX, clientY) {
+      const rect = canvas.getBoundingClientRect();
+      const sx = (clientX - rect.left) * (canvas.width / rect.width);
+      const sy = (clientY - rect.top) * (canvas.height / rect.height);
+      const lx = sx - canvas.width / 2;
+      const ly = canvas.height / 2 - sy;
+      let deg = Math.round((Math.atan2(ly, lx) * 180) / Math.PI);
+      if (deg < 0) deg += 360;
+      state.angle = deg;
+      recordTrail();
+      renderAll();
+    }
+
+    canvas.addEventListener("pointerdown", (e) => {
+      state.dragging = true;
+      updateAngleFromPointer(e.clientX, e.clientY);
+    });
+
+    window.addEventListener("pointermove", (e) => {
+      if (!state.dragging) return;
+      updateAngleFromPointer(e.clientX, e.clientY);
+    });
+
+    window.addEventListener("pointerup", () => {
+      state.dragging = false;
+    });
+
+    document.getElementById("range-angle").addEventListener("input", (e) => {
+      state.angle = Number(e.target.value);
+      recordTrail();
+      renderAll();
+    });
+
+    document.getElementById("range-r").addEventListener("input", (e) => {
+      state.radius = Number(e.target.value);
+      state.trail = [{ angle: state.angle, radius: state.radius }];
+      renderAll();
+    });
+
+    document.getElementById("showTriChk").addEventListener("change", (e) => {
+      state.showTri = e.target.checked;
+      drawCanvas();
+    });
+
+    let playTimer = null;
+    function stopPlay() {
+      state.playing = false;
+      document.getElementById("playBtn").textContent = "自動繞圓";
+      if (playTimer) {
+        clearInterval(playTimer);
+        playTimer = null;
+      }
+    }
+
+    document.getElementById("stepBtn").addEventListener("click", () => {
+      stopPlay();
+      state.angle = (state.angle + 15) % 360;
+      recordTrail();
+      renderAll();
+    });
+
+    document.getElementById("playBtn").addEventListener("click", () => {
+      if (state.playing) {
+        stopPlay();
+      } else {
+        state.playing = true;
+        document.getElementById("playBtn").textContent = "暫停";
+        playTimer = setInterval(() => {
+          state.angle = (state.angle + 10) % 360;
+          recordTrail();
+          renderAll();
+        }, 120);
+      }
+    });
+
+    document.getElementById("drawFullCircleBtn").addEventListener("click", () => {
+      stopPlay();
+      state.trail = [];
+      for (let a = 0; a <= 360; a += 10) {
+        state.trail.push({ angle: a % 360, radius: state.radius });
+      }
+      state.angle = 360;
+      renderAll();
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      stopPlay();
+      state.angle = 0;
+      state.trail = [{ angle: 0, radius: state.radius }];
+      renderAll();
+    });
+
+    document.getElementById("markDoneBtn").addEventListener("click", () => {
+      try {
+        const list = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+        const set = new Set(Array.isArray(list) ? list : []);
+        set.add(UNIT_ID);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify([...set]));
+        alert("已記錄「三角函數與畫圓」完成！");
+      } catch {
+        alert("已完成本單元體驗！");
+      }
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
