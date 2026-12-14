@@ -92,7 +92,7 @@
       border-radius: 12px;
       padding: 14px 18px;
       box-shadow: var(--shadow-sm);
-      min-width: 220px;
+      min-width: 230px;
     }
 
     .progress-label {
@@ -114,6 +114,72 @@
       width: 0%;
       background: var(--accent-green);
       transition: width 0.25s ease;
+    }
+
+    /* 學生個人資料登入列 */
+    .student-bar {
+      margin-top: 20px;
+      background: var(--bg-card);
+      border: var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px 22px;
+    }
+
+    .student-bar-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .student-bar h2 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 900;
+    }
+
+    .sync-status {
+      font-size: 12.5px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 2px solid var(--ink);
+      background: #F4F4F5;
+    }
+
+    .sync-status.ok { background: #DCFCE7; }
+    .sync-status.warn { background: #FEF9C3; }
+
+    .student-form {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)) auto;
+      gap: 10px;
+      align-items: end;
+    }
+
+    @media (max-width: 680px) {
+      .student-form { grid-template-columns: 1fr; }
+    }
+
+    .field label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .field input {
+      width: 100%;
+      border: 2.5px solid var(--ink);
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-size: 14px;
+      font-weight: 700;
+      background: #FFFDF7;
+      color: var(--ink);
     }
 
     .toolbar {
@@ -153,6 +219,7 @@
     .btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
     .btn.active { background: var(--accent-yellow); }
     .btn.primary { background: var(--accent-blue); color: #FFFFFF; }
+    .btn.green { background: var(--accent-green); }
 
     .grid {
       margin-top: 20px;
@@ -232,6 +299,8 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
       padding-top: 12px;
       border-top: 2px dashed #D4D4D8;
     }
@@ -249,7 +318,7 @@
         <div class="badge-row">
           <span class="badge">SCRATCH VISUAL LAB</span>
           <span class="badge pink">互動式教學</span>
-          <span class="badge green">可持續擴充</span>
+          <span class="badge green">GAS 進度同步</span>
         </div>
         <h1>Laps Scratch 互動教學工坊</h1>
         <p>透過視覺化舞台、即時數值與 Scratch 積木對照，把抽象的數學、坐標與程式邏輯變成看得見、摸得著的互動實驗。</p>
@@ -263,6 +332,29 @@
       </div>
     </header>
 
+    <!-- 學生個人資料登入與同步列 -->
+    <section class="student-bar">
+      <div class="student-bar-top">
+        <h2>🎒 學生個人資料登記（同步至老師試算表）</h2>
+        <span class="sync-status warn" id="syncStatus">尚未儲存學生資料</span>
+      </div>
+      <div class="student-form">
+        <div class="field">
+          <label for="stuClass">班級</label>
+          <input id="stuClass" type="text" placeholder="例如：701" />
+        </div>
+        <div class="field">
+          <label for="stuSeat">座號</label>
+          <input id="stuSeat" type="text" placeholder="例如：05" />
+        </div>
+        <div class="field">
+          <label for="stuName">姓名（必填）</label>
+          <input id="stuName" type="text" placeholder="請輸入你的姓名" />
+        </div>
+        <button class="btn green" id="saveStudentBtn" type="button">儲存並同步</button>
+      </div>
+    </section>
+
     <div class="toolbar">
       <div class="filter-group" id="filterGroup">
         <button class="btn active" data-category="全部">全部單元</button>
@@ -271,13 +363,17 @@
         <button class="btn" data-category="邏輯與迴圈">邏輯與迴圈</button>
         <button class="btn" data-category="資料與分身">資料與分身</button>
       </div>
-      <button class="btn" id="resetProgressBtn" type="button">重設學習進度</button>
+      <button class="btn" id="resetProgressBtn" type="button">重設本機進度</button>
     </div>
 
     <main class="grid" id="moduleGrid"></main>
   </div>
 
   <script>
+    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbykmaF4v3bfNi6YZH6rA6BHoKDTxNCLECH0bjeCEkOfIQNDydNY1qJ7AsX7greSKZEHnQ/exec";
+    const STORAGE_KEY = "laps_scratch_lab_completed_v1";
+    const STUDENT_KEY = "laps_scratch_lab_student_v1";
+
     const SCRATCH_MODULES = [
       {
         id: "stage-coords",
@@ -361,8 +457,52 @@
       }
     ];
 
-    const STORAGE_KEY = "laps_scratch_lab_completed_v1";
     let activeCategory = "全部";
+
+    function getStudentInfo() {
+      try {
+        return JSON.parse(localStorage.getItem(STUDENT_KEY) || "{}");
+      } catch {
+        return {};
+      }
+    }
+
+    function loadStudentInputs() {
+      const info = getStudentInfo();
+      document.getElementById("stuClass").value = info.studentClass || "";
+      document.getElementById("stuSeat").value = info.seatNo || "";
+      document.getElementById("stuName").value = info.studentName || "";
+      updateSyncBadge();
+    }
+
+    function updateSyncBadge(text = null, mode = null) {
+      const el = document.getElementById("syncStatus");
+      const info = getStudentInfo();
+      if (text) {
+        el.textContent = text;
+      } else if (info.studentName) {
+        const prefix = [info.studentClass, info.seatNo].filter(Boolean).join("-");
+        el.textContent = `已登入：${prefix ? prefix + " " : ""}${info.studentName}`;
+      } else {
+        el.textContent = "尚未儲存學生資料";
+      }
+
+      el.classList.remove("ok", "warn");
+      if (mode) {
+        el.classList.add(mode);
+      } else {
+        el.classList.add(info.studentName ? "ok" : "warn");
+      }
+    }
+
+    async function sendToGAS(payload) {
+      await fetch(GAS_WEB_APP_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+    }
 
     function getCompletedSet() {
       try {
@@ -370,6 +510,31 @@
         return new Set(Array.isArray(raw) ? raw : []);
       } catch {
         return new Set();
+      }
+    }
+
+    function toggleCompleted(unitId) {
+      const set = getCompletedSet();
+      const nowDone = !set.has(unitId);
+      if (nowDone) set.add(unitId);
+      else set.delete(unitId);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify([...set]));
+      updateProgress();
+      renderCards();
+
+      const mod = SCRATCH_MODULES.find((m) => m.id === unitId);
+      const student = getStudentInfo();
+      if (student.studentName && mod) {
+        sendToGAS({
+          studentClass: student.studentClass || "",
+          seatNo: student.seatNo || "",
+          studentName: student.studentName,
+          unitId: mod.id,
+          unitTitle: mod.title,
+          status: nowDone ? "已完成" : "取消完成"
+        })
+          .then(() => updateSyncBadge(`已同步「${mod.title}」(${nowDone ? "已完成" : "取消完成"})`, "ok"))
+          .catch(() => updateSyncBadge("同步失敗，請稍後再試", "warn"));
       }
     }
 
@@ -396,7 +561,7 @@
             <div>
               <div class="card-top">
                 <span class="unit-tag">${mod.code}・${mod.category}</span>
-                <span class="status-tag ${isDone ? "done" : ""}">${isDone ? "✓ 已體驗" : "未體驗"}</span>
+                <span class="status-tag ${isDone ? "done" : ""}">${isDone ? "✓ 已完成" : "未完成"}</span>
               </div>
               <h2>${mod.title}</h2>
               <p>${mod.summary}</p>
@@ -405,13 +570,51 @@
               </div>
             </div>
             <div class="card-footer">
-              <span class="level">${mod.level}</span>
+              <button class="btn" type="button" data-toggle-done="${mod.id}">
+                ${isDone ? "取消完成" : "標記完成"}
+              </button>
               <a class="btn primary" href="${mod.url}">進入互動 →</a>
             </div>
           </article>
         `;
       }).join("");
     }
+
+    document.getElementById("saveStudentBtn").addEventListener("click", async () => {
+      const studentClass = document.getElementById("stuClass").value.trim();
+      const seatNo = document.getElementById("stuSeat").value.trim();
+      const studentName = document.getElementById("stuName").value.trim();
+
+      if (!studentName) {
+        alert("請先輸入學生姓名！");
+        document.getElementById("stuName").focus();
+        return;
+      }
+
+      const info = { studentClass, seatNo, studentName };
+      localStorage.setItem(STUDENT_KEY, JSON.stringify(info));
+      updateSyncBadge("正在同步登入紀錄...", "warn");
+
+      try {
+        await sendToGAS({
+          studentClass,
+          seatNo,
+          studentName,
+          unitId: "portal-login",
+          unitTitle: "首頁登入登記",
+          status: "已登入"
+        });
+        updateSyncBadge(`已儲存並同步：${studentName}`, "ok");
+      } catch {
+        updateSyncBadge("已儲存本機資料（同步待確認）", "warn");
+      }
+    });
+
+    document.getElementById("moduleGrid").addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-toggle-done]");
+      if (!btn) return;
+      toggleCompleted(btn.dataset.toggleDone);
+    });
 
     document.getElementById("filterGroup").addEventListener("click", (e) => {
       const btn = e.target.closest("button[data-category]");
@@ -429,6 +632,7 @@
       renderCards();
     });
 
+    loadStudentInputs();
     updateProgress();
     renderCards();
   </script>
