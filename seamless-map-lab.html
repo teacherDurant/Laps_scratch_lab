@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>地圖無縫接軌切換｜Laps Scratch Lab</title>
+  <style>
+    :root {
+      --bg-cream: #FFFDF7;
+      --bg-card: #FFFFFF;
+      --ink: #18181B;
+      --muted: #52525B;
+      --accent-blue: #2563EB;
+      --accent-yellow: #FACC15;
+      --accent-pink: #F472B6;
+      --accent-green: #22C55E;
+      --accent-orange: #FB923C;
+      --border: 3px solid #18181B;
+      --shadow: 5px 5px 0px #18181B;
+      --shadow-sm: 3px 3px 0px #18181B;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+      background-color: var(--bg-cream);
+      background-image: radial-gradient(#D4D4D8 1.25px, transparent 1.25px);
+      background-size: 20px 20px;
+      color: var(--ink);
+      line-height: 1.55;
+    }
+
+    .wrap {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 20px 18px 56px;
+    }
+
+    .topbar {
+      background: var(--bg-card);
+      border: var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      padding: 4px 10px;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 900;
+      background: var(--accent-yellow);
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+
+    .pill.green { background: var(--accent-green); }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(20px, 3vw, 28px);
+      font-weight: 900;
+    }
+
+    .btn {
+      appearance: none;
+      border: 2.5px solid var(--ink);
+      background: var(--bg-card);
+      color: var(--ink);
+      font-weight: 800;
+      font-size: 13px;
+      padding: 8px 13px;
+      border-radius: 10px;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn:hover { transform: translate(-1px, -1px); }
+    .btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+    .btn.primary { background: var(--accent-blue); color: #fff; }
+    .btn.green { background: var(--accent-green); }
+    .btn.yellow { background: var(--accent-yellow); }
+
+    .layout {
+      margin-top: 20px;
+      display: grid;
+      grid-template-columns: 315px 1fr 310px;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 1040px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--bg-card);
+      border: var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px;
+    }
+
+    .panel h2 {
+      margin: 0 0 12px;
+      font-size: 16px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .block-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .s-block {
+      background: #FFAB19;
+      color: var(--ink);
+      border: 2.5px solid var(--ink);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-weight: 800;
+      font-size: 12.5px;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.12s ease, outline 0.12s ease;
+    }
+
+    .s-block.motion { background: #4C97FF; color: #fff; }
+    .s-block.looks { background: #9966FF; color: #fff; }
+    .s-block.active {
+      outline: 4px solid var(--accent-yellow);
+      transform: scale(1.02);
+    }
+
+    .s-slot {
+      display: inline-block;
+      background: #fff;
+      color: var(--ink);
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      padding: 0 7px;
+      margin: 0 2px;
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .dpad {
+      margin-top: 12px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .dpad .empty { visibility: hidden; }
+
+    canvas {
+      width: 100%;
+      max-width: 640px;
+      aspect-ratio: 4 / 3;
+      display: block;
+      margin: 0 auto;
+      border: var(--border);
+      border-radius: 12px;
+      background: #FFFDF7;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    canvas:active { cursor: grabbing; }
+
+    .stage-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .metric-card {
+      border: 2.5px solid var(--ink);
+      border-radius: 10px;
+      padding: 10px;
+      background: #F4F4F5;
+    }
+
+    .metric-card.highlight { background: #DCFCE7; }
+
+    .metric-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    .metric-val {
+      font-size: 17px;
+      font-weight: 900;
+      margin-top: 2px;
+    }
+
+    .note-box {
+      background: #FFFBEB;
+      border: 2.5px solid var(--ink);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 13.5px;
+    }
+
+    .note-box ul {
+      margin: 6px 0 0;
+      padding-left: 18px;
+    }
+
+    .note-box li { margin-bottom: 5px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <div class="topbar-left">
+        <a class="btn" href="./index.html">← 回單元大廳</a>
+        <span class="pill">UNIT 08</span>
+        <h1>地圖無縫接軌切換</h1>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn yellow" id="resetCenterBtn" type="button">回到草原中心</button>
+        <button class="btn green" id="markDoneBtn" type="button">✓ 標記本單元完成</button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <!-- 左側：無縫切換積木邏輯 -->
+      <aside class="panel">
+        <h2>
+          <span>接軌積木邏輯</span>
+          <span class="pill green" id="mapBadge">草原區</span>
+        </h2>
+
+        <div class="block-stack">
+          <div class="s-block motion">
+            移動後坐標：x = <span class="s-slot" id="slot-x">0</span>，y = <span class="s-slot" id="slot-y">0</span>
+          </div>
+          <div class="s-block" id="blk-edge">
+            如果 ＜碰到舞台邊緣＞ 那麼
+          </div>
+          <div class="s-block looks" id="blk-map">
+            切換背景／地圖為 → <span class="s-slot" id="slot-map">草原區</span>
+          </div>
+          <div class="s-block motion" id="blk-warp">
+            坐標對齊到對側 → x: <span class="s-slot" id="slot-nx">0</span> y: <span class="s-slot" id="slot-ny">0</span>
+          </div>
+        </div>
+
+        <div class="dpad">
+          <div class="empty"></div>
+          <button class="btn" type="button" data-dir="up">▲ 往上走</button>
+          <div class="empty"></div>
+          <button class="btn" type="button" data-dir="left">◀ 往左走</button>
+          <button class="btn" type="button" data-dir="down">▼ 往下走</button>
+          <button class="btn" type="button" data-dir="right">▶ 往右走</button>
+        </div>
+
+        <p style="margin:10px 0 0; font-size:12.5px; color:var(--muted);">
+          💡 提示：把角色<strong>拖曳或走到四個邊界</strong>，看看地圖怎麼切換、以及角色坐標如何跳到對側接軌！
+        </p>
+      </aside>
+
+      <!-- 中間：2x2 拼圖地圖舞台 -->
+      <main class="panel">
+        <div class="stage-toolbar">
+          <span style="font-weight:900; font-size:14px;">舞台畫布（480×360 邏輯坐標｜拖曳角色穿越邊界）</span>
+          <label style="font-size:13px; font-weight:800; cursor:pointer;">
+            <input type="checkbox" id="showMiniChk" checked /> 顯示全局地圖拼圖預覽
+          </label>
+        </div>
+
+        <canvas id="mapCanvas" width="640" height="480"></canvas>
+      </main>
+
+      <!-- 右側：接軌換算數值與原理 -->
+      <aside class="panel">
+        <h2><span>坐標換算與地圖讀數</span></h2>
+
+        <div class="metrics">
+          <div class="metric-card highlight">
+            <div class="metric-label">目前地圖</div>
+            <div class="metric-val" id="m-map">草原區</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">邏輯坐標</div>
+            <div class="metric-val" id="m-xy">(0, 0)</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">切換次數</div>
+            <div class="metric-val" id="m-switches">0 次</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">接軌方向</div>
+            <div class="metric-val" id="m-edge">無</div>
+          </div>
+        </div>
+
+        <div class="note-box">
+          <strong>原理小筆記</strong>
+          <ul>
+            <li><strong>換地圖也要換坐標</strong>：只切換背景圖片卻不改角色坐標，角色就會停在原位或卡在邊界外。</li>
+            <li><strong>同軸保留、跨軸翻轉</strong>：往右走出右邊界（<code>x > 240</code>）進右邊地圖時，<code>x</code> 要回到左邊入口（約 <code>-225</code>），<code>y</code> 高度則保持不變。</li>
+            <li><strong>先算好再顯示</strong>：先更新地圖與角色坐標，再畫出畫面，看起來就像兩張地圖無縫接在一起。</li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "laps_scratch_lab_completed_v1";
+    const UNIT_ID = "seamless-map";
+
+    // 2x2 地圖網格：row 0 = 上排（北）、row 1 = 下排（南）；col 0 = 左排（西）、col 1 = 右排（東）
+    const MAPS = [
+      [
+        { id: "forest", name: "迷霧森林", bg: "#DCFCE7", accent: "#16A34A", landmark: "🌲 古樹圈" },
+        { id: "sky", name: "浮空高地", bg: "#E0F2FE", accent: "#0284C7", landmark: "☁️ 風車台" }
+      ],
+      [
+        { id: "meadow", name: "陽光草原", bg: "#FEF9C3", accent: "#CA8A04", landmark: "🌻 花田路標" },
+        { id: "beach", name: "金沙海岸", bg: "#FFEDD5", accent: "#EA580C", landmark: "🏖️ 燈塔碼頭" }
+      ]
+    ];
+
+    const canvas = document.getElementById("mapCanvas");
+    const ctx = canvas.getContext("2d");
+
+    const state = {
+      row: 1, // 預設在「陽光草原」
+      col: 0,
+      lx: 0,  // Scratch 邏輯坐標：-240 ~ 240
+      ly: 0,  // Scratch 邏輯坐標：-180 ~ 180
+      switches: 0,
+      lastEdge: "無",
+      justSwitched: false,
+      showMini: true,
+      dragging: false
+    };
+
+    function toCanvasX(lx) {
+      return (lx + 240) * (canvas.width / 480);
+    }
+
+    function toCanvasY(ly) {
+      return (180 - ly) * (canvas.height / 360);
+    }
+
+    function toLogicX(cx) {
+      return (cx * 480) / canvas.width - 240;
+    }
+
+    function toLogicY(cy) {
+      return 180 - (cy * 360) / canvas.height;
+    }
+
+    // 檢查是否超出舞台邊界並進行無縫接軌切換
+    function checkSeamlessTransition() {
+      state.justSwitched = false;
+      let edgeName = "無";
+
+      if (state.lx > 240) {
+        const nextCol = (state.col + 1) % 2;
+        state.col = nextCol;
+        state.lx = -225;
+        state.switches += 1;
+        state.justSwitched = true;
+        edgeName = "右邊界 → 左側";
+      } else if (state.lx < -240) {
+        const nextCol = (state.col + 1) % 2;
+        state.col = nextCol;
+        state.lx = 225;
+        state.switches += 1;
+        state.justSwitched = true;
+        edgeName = "左邊界 → 右側";
+      } else if (state.ly > 180) {
+        const nextRow = (state.row + 1) % 2;
+        state.row = nextRow;
+        state.ly = -165;
+        state.switches += 1;
+        state.justSwitched = true;
+        edgeName = "上邊界 → 下側";
+      } else if (state.ly < -180) {
+        const nextRow = (state.row + 1) % 2;
+        state.row = nextRow;
+        state.ly = 165;
+        state.switches += 1;
+        state.justSwitched = true;
+        edgeName = "下邊界 → 上側";
+      }
+
+      if (edgeName !== "無") {
+        state.lastEdge = edgeName;
+      }
+    }
+
+    function syncUI() {
+      const curMap = MAPS[state.row][state.col];
+      const rx = Math.round(state.lx);
+      const ry = Math.round(state.ly);
+
+      document.getElementById("mapBadge").textContent = curMap.name;
+      document.getElementById("slot-x").textContent = rx;
+      document.getElementById("slot-y").textContent = ry;
+      document.getElementById("slot-map").textContent = curMap.name;
+      document.getElementById("slot-nx").textContent = rx;
+      document.getElementById("slot-ny").textContent = ry;
+
+      document.getElementById("blk-edge").classList.toggle("active", state.justSwitched);
+      document.getElementById("blk-map").classList.toggle("active", state.justSwitched);
+      document.getElementById("blk-warp").classList.toggle("active", state.justSwitched);
+
+      document.getElementById("m-map").textContent = curMap.name;
+      document.getElementById("m-xy").textContent = `(${rx}, ${ry})`;
+      document.getElementById("m-switches").textContent = `${state.switches} 次`;
+      document.getElementById("m-edge").textContent = state.lastEdge;
+    }
+
+    function drawStage() {
+      const curMap = MAPS[state.row][state.col];
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // 當前地圖底色
+      ctx.save();
+      ctx.fillStyle = curMap.bg;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // 格線
+      ctx.strokeStyle = "rgba(24, 24, 27, 0.08)";
+      ctx.lineWidth = 1;
+      for (let x = 0; x <= canvas.width; x += 40) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, canvas.height);
+        ctx.stroke();
+      }
+      for (let y = 0; y <= canvas.height; y += 40) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(canvas.width, y);
+        ctx.stroke();
+      }
+
+      // 地圖名稱與地標
+      ctx.fillStyle = curMap.accent;
+      ctx.font = "bold 20px sans-serif";
+      ctx.fillText(`【${curMap.name}】`, 20, 34);
+
+      ctx.fillStyle = "#18181B";
+      ctx.font = "bold 14px sans-serif";
+      ctx.fillText(`地標：${curMap.landmark}`, 20, 58);
+
+      // 四邊接軌箭頭提示
+      ctx.fillStyle = "rgba(24, 24, 27, 0.55)";
+      ctx.font = "bold 12px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("▲ 往上穿越 → 切換上方地圖", canvas.width / 2, 18);
+      ctx.fillText("▼ 往下穿越 → 切換下方地圖", canvas.width / 2, canvas.height - 10);
+      ctx.textAlign = "left";
+      ctx.fillText("◀ 左穿", 10, canvas.height / 2);
+      ctx.textAlign = "right";
+      ctx.fillText("右穿 ▶", canvas.width - 10, canvas.height / 2);
+      ctx.textAlign = "left";
+
+      // 角色
+      const px = toCanvasX(state.lx);
+      const py = toCanvasY(state.ly);
+      ctx.fillStyle = "#FB923C";
+      ctx.strokeStyle = "#18181B";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(px, py, 18, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "#18181B";
+      ctx.font = "bold 12px sans-serif";
+      ctx.fillText("角色", px - 12, py + 4);
+
+      // 右上角 2x2 全局地圖拼圖小預覽
+      if (state.showMini) {
+        const mw = 132;
+        const mh = 88;
+        const mx = canvas.width - mw - 14;
+        const my = 14;
+
+        ctx.fillStyle = "#FFFFFF";
+        ctx.strokeStyle = "#18181B";
+        ctx.lineWidth = 2.5;
+        ctx.fillRect(mx, my, mw, mh);
+        ctx.strokeRect(mx, my, mw, mh);
+
+        const cw = mw / 2;
+        const ch = mh / 2;
+
+        for (let r = 0; r < 2; r++) {
+          for (let c = 0; c < 2; c++) {
+            const cellX = mx + c * cw;
+            const cellY = my + r * ch;
+            const active = r === state.row && c === state.col;
+            ctx.fillStyle = MAPS[r][c].bg;
+            ctx.fillRect(cellX, cellY, cw, ch);
+            ctx.strokeStyle = active ? "#2563EB" : "#A1A1AA";
+            ctx.lineWidth = active ? 3 : 1;
+            ctx.strokeRect(cellX, cellY, cw, ch);
+
+            ctx.fillStyle = "#18181B";
+            ctx.font = "bold 10px sans-serif";
+            ctx.fillText(MAPS[r][c].name.slice(0, 2), cellX + 6, cellY + 14);
+          }
+        }
+      }
+
+      ctx.restore();
+    }
+
+    function renderAll() {
+      syncUI();
+      drawStage();
+    }
+
+    function moveLogic(dx, dy) {
+      state.lx += dx;
+      state.ly += dy;
+      checkSeamlessTransition();
+      renderAll();
+    }
+
+    canvas.addEventListener("pointerdown", (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const cx = (e.clientX - rect.left) * (canvas.width / rect.width);
+      const cy = (e.clientY - rect.top) * (canvas.height / rect.height);
+      state.dragging = true;
+      state.lx = toLogicX(cx);
+      state.ly = toLogicY(cy);
+      checkSeamlessTransition();
+      renderAll();
+    });
+
+    window.addEventListener("pointermove", (e) => {
+      if (!state.dragging) return;
+      const rect = canvas.getBoundingClientRect();
+      const cx = (e.clientX - rect.left) * (canvas.width / rect.width);
+      const cy = (e.clientY - rect.top) * (canvas.height / rect.height);
+      state.lx = toLogicX(cx);
+      state.ly = toLogicY(cy);
+      checkSeamlessTransition();
+      renderAll();
+    });
+
+    window.addEventListener("pointerup", () => {
+      state.dragging = false;
+    });
+
+    document.querySelectorAll(".dpad button[data-dir]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const d = btn.dataset.dir;
+        if (d === "up") moveLogic(0, 45);
+        if (d === "down") moveLogic(0, -45);
+        if (d === "left") moveLogic(-55, 0);
+        if (d === "right") moveLogic(55, 0);
+      });
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowUp" || e.key === "w" || e.key === "W") { e.preventDefault(); moveLogic(0, 24); }
+      if (e.key === "ArrowDown" || e.key === "s" || e.key === "S") { e.preventDefault(); moveLogic(0, -24); }
+      if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") { e.preventDefault(); moveLogic(-24, 0); }
+      if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") { e.preventDefault(); moveLogic(24, 0); }
+    });
+
+    document.getElementById("showMiniChk").addEventListener("change", (e) => {
+      state.showMini = e.target.checked;
+      drawStage();
+    });
+
+    document.getElementById("resetCenterBtn").addEventListener("click", () => {
+      state.row = 1;
+      state.col = 0;
+      state.lx = 0;
+      state.ly = 0;
+      state.lastEdge = "無";
+      state.justSwitched = false;
+      renderAll();
+    });
+
+    document.getElementById("markDoneBtn").addEventListener("click", () => {
+      try {
+        const list = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+        const set = new Set(Array.isArray(list) ? list : []);
+        set.add(UNIT_ID);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify([...set]));
+        alert("已記錄「地圖無縫接軌切換」完成！");
+      } catch {
+        alert("已完成本單元體驗！");
+      }
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
