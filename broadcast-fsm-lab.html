@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>廣播訊號與狀態機流程｜Laps Scratch Lab</title>
+  <style>
+    :root {
+      --bg-cream: #FFFDF7;
+      --bg-card: #FFFFFF;
+      --ink: #18181B;
+      --muted: #52525B;
+      --accent-blue: #2563EB;
+      --accent-yellow: #FACC15;
+      --accent-pink: #F472B6;
+      --accent-green: #22C55E;
+      --accent-orange: #FB923C;
+      --border: 3px solid #18181B;
+      --shadow: 5px 5px 0px #18181B;
+      --shadow-sm: 3px 3px 0px #18181B;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+      background-color: var(--bg-cream);
+      background-image: radial-gradient(#D4D4D8 1.25px, transparent 1.25px);
+      background-size: 20px 20px;
+      color: var(--ink);
+      line-height: 1.55;
+    }
+
+    .wrap {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 20px 18px 56px;
+    }
+
+    .topbar {
+      background: var(--bg-card);
+      border: var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      padding: 4px 10px;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 900;
+      background: var(--accent-yellow);
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+
+    .pill.blue { background: #DBEAFE; }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(20px, 3vw, 28px);
+      font-weight: 900;
+    }
+
+    .btn {
+      appearance: none;
+      border: 2.5px solid var(--ink);
+      background: var(--bg-card);
+      color: var(--ink);
+      font-weight: 800;
+      font-size: 13px;
+      padding: 8px 13px;
+      border-radius: 10px;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn:hover { transform: translate(-1px, -1px); }
+    .btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+    .btn.primary { background: var(--accent-blue); color: #fff; }
+    .btn.green { background: var(--accent-green); }
+    .btn.yellow { background: var(--accent-yellow); }
+    .btn.pink { background: var(--accent-pink); }
+
+    .layout {
+      margin-top: 20px;
+      display: grid;
+      grid-template-columns: 315px 1fr 310px;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 1040px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--bg-card);
+      border: var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px;
+    }
+
+    .panel h2 {
+      margin: 0 0 12px;
+      font-size: 16px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .broadcast-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 9px;
+    }
+
+    .s-event {
+      background: #FFBF00;
+      color: var(--ink);
+      border: 2.5px solid var(--ink);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-weight: 900;
+      font-size: 13px;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      text-align: left;
+      transition: transform 0.1s ease;
+    }
+
+    .s-event:hover { transform: translate(-1px, -1px); }
+    .s-event:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+
+    .log-box {
+      margin-top: 14px;
+      border: 2px solid var(--ink);
+      border-radius: 10px;
+      background: #F4F4F5;
+      padding: 10px;
+      font-size: 12.5px;
+      max-height: 150px;
+      overflow-y: auto;
+    }
+
+    .log-item {
+      padding: 4px 0;
+      border-bottom: 1px dashed #D4D4D8;
+      font-weight: 700;
+    }
+
+    .log-item:last-child { border-bottom: none; }
+
+    canvas {
+      width: 100%;
+      max-width: 640px;
+      aspect-ratio: 4 / 3;
+      display: block;
+      margin: 0 auto;
+      border: var(--border);
+      border-radius: 12px;
+      background: #FFFDF7;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .metric-card {
+      border: 2.5px solid var(--ink);
+      border-radius: 10px;
+      padding: 10px;
+      background: #F4F4F5;
+    }
+
+    .metric-card.highlight { background: #DCFCE7; }
+
+    .metric-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    .metric-val {
+      font-size: 17px;
+      font-weight: 900;
+      margin-top: 2px;
+    }
+
+    .note-box {
+      background: #FFFBEB;
+      border: 2.5px solid var(--ink);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 13.5px;
+    }
+
+    .note-box ul {
+      margin: 6px 0 0;
+      padding-left: 18px;
+    }
+
+    .note-box li { margin-bottom: 5px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <div class="topbar-left">
+        <a class="btn" href="./index.html">← 回單元大廳</a>
+        <span class="pill">UNIT 07</span>
+        <h1>廣播訊號與狀態機流程</h1>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn green" id="markDoneBtn" type="button">✓ 標記本單元完成</button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <!-- 左側：廣播訊號發射器 -->
+      <aside class="panel">
+        <h2>
+          <span>廣播訊號積木</span>
+          <span class="pill blue" id="stateBadge">標題畫面</span>
+        </h2>
+
+        <div class="broadcast-grid">
+          <button class="s-event" type="button" data-msg="start_game">📣 廣播 [開始遊戲]</button>
+          <button class="s-event" type="button" data-msg="toggle_pause">📣 廣播 [暫停／繼續]</button>
+          <button class="s-event" type="button" data-msg="finish_game">📣 廣播 [進入結算]</button>
+          <button class="s-event" type="button" data-msg="back_title">📣 廣播 [回到標題]</button>
+        </div>
+
+        <div class="log-box" id="logBox">
+          <div class="log-item">系統就緒：目前狀態為「標題畫面」</div>
+        </div>
+      </aside>
+
+      <!-- 中間：狀態機與角色接收視覺化 -->
+      <main class="panel">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <span style="font-weight:900; font-size:14px;">舞台畫布（觀察廣播訊號如何切換遊戲狀態）</span>
+          <span style="font-size:12.5px; font-weight:800;" id="lastMsgText">尚未送出廣播</span>
+        </div>
+
+        <canvas id="fsmCanvas" width="640" height="480"></canvas>
+      </main>
+
+      <!-- 右側：狀態讀數與原理 -->
+      <aside class="panel">
+        <h2><span>狀態機與廣播讀數</span></h2>
+
+        <div class="metrics">
+          <div class="metric-card highlight">
+            <div class="metric-label">目前狀態</div>
+            <div class="metric-val" id="m-state">標題畫面</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">最近廣播</div>
+            <div class="metric-val" id="m-msg">無</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">廣播次數</div>
+            <div class="metric-val" id="m-count">0</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">角色行為</div>
+            <div class="metric-val" id="m-role">等待開始</div>
+          </div>
+        </div>
+
+        <div class="note-box">
+          <strong>原理小筆記</strong>
+          <ul>
+            <li><strong>廣播像對講機喊話</strong>：送出「廣播」訊息後，所有有「當收到此訊息」積木的角色或舞台都會同時做出反應。</li>
+            <li><strong>狀態機讓流程不打架</strong>：把遊戲分成標題、遊玩、暫停、結算等狀態，能避免按鈕或計時器在錯誤時機觸發。</li>
+            <li><strong>解耦不同角色</strong>：按鈕只要負責廣播「開始遊戲」，角色與背景各自決定收到後要做什麼。</li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "laps_scratch_lab_completed_v1";
+    const UNIT_ID = "broadcast-fsm";
+
+    const canvas = document.getElementById("fsmCanvas");
+    const ctx = canvas.getContext("2d");
+
+    const NODES = [
+      { id: "title", label: "標題畫面", x: 145, y: 135, color: "#FEF08A" },
+      { id: "playing", label: "遊玩中", x: 495, y: 135, color: "#BBF7D0" },
+      { id: "paused", label: "暫停中", x: 495, y: 345, color: "#FED7AA" },
+      { id: "gameover", label: "結算畫面", x: 145, y: 345, color: "#E9D5FF" }
+    ];
+
+    const state = {
+      currentState: "title",
+      lastMsg: "無",
+      msgCount: 0,
+      pulse: 0,
+      pulseFrom: null,
+      pulseTo: null,
+      logs: ["系統就緒：目前狀態為「標題畫面」"]
+    };
+
+    function addLog(text) {
+      state.logs.unshift(text);
+      if (state.logs.length > 10) state.logs.pop();
+      document.getElementById("logBox").innerHTML = state.logs
+        .map((l) => `<div class="log-item">${l}</div>`)
+        .join("");
+    }
+
+    function triggerPulse(fromId, toId) {
+      const fromNode = NODES.find((n) => n.id === fromId);
+      const toNode = NODES.find((n) => n.id === toId);
+      if (fromNode && toNode) {
+        state.pulseFrom = fromNode;
+        state.pulseTo = toNode;
+        state.pulse = 1;
+      }
+    }
+
+    function handleBroadcast(msg) {
+      const prev = state.currentState;
+      let next = prev;
+      let msgLabel = "";
+
+      if (msg === "start_game") {
+        msgLabel = "開始遊戲";
+        if (prev === "title" || prev === "gameover" || prev === "paused") next = "playing";
+      } else if (msg === "toggle_pause") {
+        msgLabel = "暫停／繼續";
+        if (prev === "playing") next = "paused";
+        else if (prev === "paused") next = "playing";
+      } else if (msg === "finish_game") {
+        msgLabel = "進入結算";
+        if (prev === "playing" || prev === "paused") next = "gameover";
+      } else if (msg === "back_title") {
+        msgLabel = "回到標題";
+        next = "title";
+      }
+
+      state.msgCount += 1;
+      state.lastMsg = msgLabel;
+      state.currentState = next;
+      triggerPulse(prev, next);
+
+      const stateNames = {
+        title: "標題畫面",
+        playing: "遊玩中",
+        paused: "暫停中",
+        gameover: "結算畫面"
+      };
+
+      const logLine =
+        prev === next
+          ? `廣播「${msgLabel}」→ 維持在「${stateNames[next]}」`
+          : `廣播「${msgLabel}」→ ${stateNames[prev]} 切換為「${stateNames[next]}」`;
+
+      addLog(logLine);
+      document.getElementById("lastMsgText").textContent = logLine;
+      syncUI();
+    }
+
+    function syncUI() {
+      const stateNames = {
+        title: "標題畫面",
+        playing: "遊玩中",
+        paused: "暫停中",
+        gameover: "結算畫面"
+      };
+      const roleHints = {
+        title: "顯示開始按鈕",
+        playing: "角色移動與計分",
+        paused: "凍結動作等待繼續",
+        gameover: "顯示成績與再玩一次"
+      };
+
+      const curName = stateNames[state.currentState];
+      document.getElementById("stateBadge").textContent = curName;
+      document.getElementById("m-state").textContent = curName;
+      document.getElementById("m-msg").textContent = state.lastMsg;
+      document.getElementById("m-count").textContent = `${state.msgCount}`;
+      document.getElementById("m-role").textContent = roleHints[state.currentState];
+    }
+
+    function drawStage() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // 連線示意（title -> playing -> gameover -> title, playing <-> paused）
+      const links = [
+        ["title", "playing"],
+        ["playing", "gameover"],
+        ["gameover", "title"],
+        ["playing", "paused"]
+      ];
+
+      ctx.save();
+      ctx.strokeStyle = "#CBD5E1";
+      ctx.lineWidth = 3;
+      ctx.setLineDash([6, 6]);
+      for (const [aId, bId] of links) {
+        const a = NODES.find((n) => n.id === aId);
+        const b = NODES.find((n) => n.id === bId);
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.stroke();
+      }
+      ctx.setLineDash([]);
+
+      // 廣播訊號脈衝動畫
+      if (state.pulse > 0 && state.pulseFrom && state.pulseTo) {
+        const t = 1 - state.pulse;
+        const px = state.pulseFrom.x + (state.pulseTo.x - state.pulseFrom.x) * t;
+        const py = state.pulseFrom.y + (state.pulseTo.y - state.pulseFrom.y) * t;
+
+        ctx.fillStyle = "#EF4444";
+        ctx.strokeStyle = "#18181B";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(px, py, 10, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        state.pulse = Math.max(0, state.pulse - 0.03);
+      }
+
+      // 繪製狀態節點
+      for (const node of NODES) {
+        const isCurrent = node.id === state.currentState;
+        const w = 150;
+        const h = 72;
+        const left = node.x - w / 2;
+        const top = node.y - h / 2;
+
+        ctx.fillStyle = isCurrent ? node.color : "#F4F4F5";
+        ctx.strokeStyle = "#18181B";
+        ctx.lineWidth = isCurrent ? 4.5 : 2.5;
+        ctx.beginPath();
+        ctx.roundRect(left, top, w, h, 14);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#18181B";
+        ctx.font = "bold 16px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(node.label, node.x, node.y + 4);
+
+        if (isCurrent) {
+          ctx.font = "bold 11px sans-serif";
+          ctx.fillText("● 目前狀態", node.x, node.y + 24);
+        }
+      }
+      ctx.restore();
+
+      requestAnimationFrame(drawStage);
+    }
+
+    document.querySelectorAll("button[data-msg]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        handleBroadcast(btn.dataset.msg);
+      });
+    });
+
+    document.getElementById("markDoneBtn").addEventListener("click", () => {
+      try {
+        const list = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+        const set = new Set(Array.isArray(list) ? list : []);
+        set.add(UNIT_ID);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify([...set]));
+        alert("已記錄「廣播訊號與狀態機流程」完成！");
+      } catch {
+        alert("已完成本單元體驗！");
+      }
+    });
+
+    syncUI();
+    drawStage();
+  </script>
+</body>
+</html>
