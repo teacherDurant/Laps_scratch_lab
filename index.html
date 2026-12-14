@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Laps Scratch Lab｜互動式 Scratch 程式視覺化教學工坊</title>
+  <title>Laps Scratch Lab｜龍安國小互動式 Scratch 程式視覺化教學工坊</title>
   <style>
     :root {
       --bg-cream: #FFFDF7;
@@ -51,6 +51,45 @@
       gap: 20px;
     }
 
+    .hero-brand {
+      display: flex;
+      align-items: flex-start;
+      gap: 18px;
+      flex: 1 1 520px;
+    }
+
+    .school-logo-wrap {
+      width: 76px;
+      height: 76px;
+      flex-shrink: 0;
+      border: var(--border);
+      border-radius: 16px;
+      background: var(--accent-yellow);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .school-logo-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      padding: 6px;
+      background: #FFFFFF;
+      display: block;
+    }
+
+    .school-logo-fallback {
+      font-weight: 900;
+      font-size: 16px;
+      line-height: 1.15;
+      text-align: center;
+      color: var(--ink);
+      padding: 4px;
+    }
+
     .badge-row {
       display: flex;
       flex-wrap: wrap;
@@ -71,6 +110,7 @@
 
     .badge.pink { background: var(--accent-pink); }
     .badge.green { background: var(--accent-green); }
+    .badge.school { background: #DBEAFE; }
 
     h1 {
       margin: 0 0 8px;
@@ -84,6 +124,13 @@
       color: var(--muted);
       max-width: 640px;
       font-size: 15px;
+    }
+
+    .creator-meta {
+      margin-top: 10px;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--ink);
     }
 
     .progress-box {
@@ -116,7 +163,6 @@
       transition: width 0.25s ease;
     }
 
-    /* 學生個人資料登入列 */
     .student-bar {
       margin-top: 20px;
       background: var(--bg-card);
@@ -309,19 +355,47 @@
       font-size: 13px;
       font-weight: 800;
     }
+
+    .site-footer {
+      margin-top: 32px;
+      background: var(--bg-card);
+      border: var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      padding: 16px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .site-footer strong {
+      color: var(--ink);
+    }
   </style>
 </head>
 <body>
   <div class="container">
     <header class="hero">
-      <div>
-        <div class="badge-row">
-          <span class="badge">SCRATCH VISUAL LAB</span>
-          <span class="badge pink">互動式教學</span>
-          <span class="badge green">GAS 進度同步</span>
+      <div class="hero-brand">
+        <div class="school-logo-wrap" id="schoolLogoBox">
+          <span class="school-logo-fallback">龍安<br/>國小</span>
         </div>
-        <h1>Laps Scratch 互動教學工坊</h1>
-        <p>透過視覺化舞台、即時數值與 Scratch 積木對照，把抽象的數學、坐標與程式邏輯變成看得見、摸得著的互動實驗。</p>
+        <div>
+          <div class="badge-row">
+            <span class="badge school">龍安國小</span>
+            <span class="badge">SCRATCH VISUAL LAB</span>
+            <span class="badge pink">互動式教學</span>
+            <span class="badge green">GAS 進度同步</span>
+          </div>
+          <h1>Laps Scratch 互動教學工坊</h1>
+          <p>透過視覺化舞台、即時數值與 Scratch 積木對照，把抽象的數學、坐標與程式邏輯變成看得見、摸得著的互動實驗。</p>
+          <div class="creator-meta">🏫 龍安國小資訊課程｜✨ 創作者：teacherDurant</div>
+        </div>
       </div>
 
       <div class="progress-box">
@@ -332,7 +406,6 @@
       </div>
     </header>
 
-    <!-- 學生個人資料登入與同步列 -->
     <section class="student-bar">
       <div class="student-bar-top">
         <h2>🎒 學生個人資料登記（同步至老師試算表）</h2>
@@ -367,9 +440,16 @@
     </div>
 
     <main class="grid" id="moduleGrid"></main>
+
+    <footer class="site-footer">
+      <div><strong>龍安國小</strong>｜Laps Scratch 互動教學工坊</div>
+      <div>創作者：<strong>teacherDurant</strong></div>
+    </footer>
   </div>
 
   <script>
+    const SCHOOL_LOGO_URL = "./longan-logo.png";
+
     const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbykmaF4v3bfNi6YZH6rA6BHoKDTxNCLECH0bjeCEkOfIQNDydNY1qJ7AsX7greSKZEHnQ/exec";
     const STORAGE_KEY = "laps_scratch_lab_completed_v1";
     const STUDENT_KEY = "laps_scratch_lab_student_v1";
@@ -458,6 +538,20 @@
     ];
 
     let activeCategory = "全部";
+
+    function initSchoolLogo() {
+      const box = document.getElementById("schoolLogoBox");
+      if (!box || !SCHOOL_LOGO_URL) return;
+
+      const img = document.createElement("img");
+      img.src = SCHOOL_LOGO_URL;
+      img.alt = "龍安國小 LOGO";
+      img.onerror = () => {
+        img.remove();
+      };
+      box.innerHTML = "";
+      box.appendChild(img);
+    }
 
     function getStudentInfo() {
       try {
@@ -632,6 +726,7 @@
       renderCards();
     });
 
+    initSchoolLogo();
     loadStudentInputs();
     updateProgress();
     renderCards();
