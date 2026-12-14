@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UNIT 10｜運動引擎與跳躍物理｜Laps Scratch Lab</title>
+  <style>
+    :root {
+      --bg-cream: #FFFDF7;
+      --bg-card: #FFFFFF;
+      --ink: #18181B;
+      --muted: #52525B;
+      --accent-blue: #2563EB;
+      --accent-yellow: #FACC15;
+      --accent-pink: #F472B6;
+      --accent-green: #22C55E;
+      --accent-orange: #FB923C;
+      --border: 3px solid #18181B;
+      --shadow: 5px 5px 0px #18181B;
+      --shadow-sm: 3px 3px 0px #18181B;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+      background-color: var(--bg-cream);
+      background-image: radial-gradient(#D4D4D8 1.25px, transparent 1.25px);
+      background-size: 20px 20px;
+      color: var(--ink);
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 24px 20px 64px;
+    }
+
+    .topbar {
+      background: var(--bg-card);
+      border: var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .logo-box {
+      width: 56px;
+      height: 56px;
+      border: var(--border);
+      border-radius: 12px;
+      background: var(--accent-yellow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .logo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #FFFFFF;
+      padding: 4px;
+    }
+
+    .logo-fallback {
+      font-weight: 900;
+      font-size: 13px;
+      line-height: 1.1;
+      text-align: center;
+    }
+
+    .pill {
+      padding: 4px 10px;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 900;
+      background: var(--accent-yellow);
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+
+    .pill.blue { background: #DBEAFE; }
+    .pill.green { background: var(--accent-green); }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(20px, 3.2vw, 30px);
+      font-weight: 900;
+    }
+
+    .btn {
+      appearance: none;
+      border: 2.5px solid var(--ink);
+      background: var(--bg-card);
+      color: var(--ink);
+      font-weight: 800;
+      font-size: 13.5px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.08s ease, background 0.15s ease;
+    }
+
+    .btn:hover { transform: translate(-1px, -1px); }
+    .btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+    .btn.active { background: var(--accent-yellow); }
+    .btn.primary { background: var(--accent-blue); color: #FFFFFF; }
+    .btn.green { background: var(--accent-green); }
+
+    .layout-grid {
+      margin-top: 22px;
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .layout-grid { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--bg-card);
+      border: var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
+    .panel h2 {
+      margin: 0 0 10px;
+      font-size: 19px;
+      font-weight: 900;
+    }
+
+    .panel p {
+      margin: 0 0 12px;
+      color: var(--muted);
+      font-size: 14.5px;
+    }
+
+    canvas {
+      width: 100%;
+      max-width: 600px;
+      aspect-ratio: 4 / 3;
+      display: block;
+      margin: 0 auto;
+      border: var(--border);
+      border-radius: 12px;
+      background: #E0F2FE;
+    }
+
+    .pad-controls {
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .var-strip {
+      margin-top: 12px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .var-box {
+      border: 2px solid var(--ink);
+      border-radius: 10px;
+      padding: 8px 10px;
+      background: #FEF9C3;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    .slider-row {
+      margin-bottom: 14px;
+    }
+
+    .slider-row label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13.5px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .slider-row input[type="range"] {
+      width: 100%;
+      accent-color: #2563EB;
+      cursor: pointer;
+    }
+
+    .logic-note {
+      background: #FFFBEB;
+      border: 2.5px solid var(--ink);
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 13.5px;
+    }
+
+    .logic-note ul {
+      margin: 6px 0 0;
+      padding-left: 18px;
+    }
+
+    .logic-note li { margin-bottom: 6px; }
+
+    .site-footer {
+      margin-top: 28px;
+      background: var(--bg-card);
+      border: var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      padding: 16px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .site-footer strong { color: var(--ink); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="logo-box" id="logoBox">
+          <span class="logo-fallback">龍安<br/>國小</span>
+        </div>
+        <div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:4px;">
+            <span class="pill">UNIT 10</span>
+            <span class="pill blue">動作與坐標</span>
+            <span class="pill green">運動引擎</span>
+          </div>
+          <h1>運動引擎與跳躍物理</h1>
+        </div>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <a class="btn" href="./bebras-logic-lab.html">← UNIT 09 Bebras</a>
+        <a class="btn" href="./index.html">回 Scratch 工坊首頁</a>
+        <a class="btn primary" href="./debug-lab.html">下一單元：除 Bug 工坊 →</a>
+      </div>
+    </header>
+
+    <div class="layout-grid">
+      <!-- 左側：互動舞台 -->
+      <section class="panel">
+        <h2>🏃 互動運動引擎舞台</h2>
+        <p>可用鍵盤 <strong>← / →</strong> 移動、<strong>空白鍵 / ↑</strong> 跳躍，或直接點下方按鈕操作，觀察重力與速度變數如何影響跳躍手感：</p>
+
+        <canvas id="engineCanvas" width="480" height="360"></canvas>
+
+        <div class="pad-controls">
+          <button class="btn" id="leftBtn" type="button">← 左移</button>
+          <button class="btn green" id="jumpBtn" type="button">▲ 跳躍</button>
+          <button class="btn" id="rightBtn" type="button">右移 →</button>
+          <button class="btn" id="resetPosBtn" type="button">↺ 回到起點</button>
+        </div>
+
+        <div class="var-strip">
+          <div class="var-box" id="varX">x 坐標：0</div>
+          <div class="var-box" id="varY">y 坐標：-120</div>
+          <div class="var-box" id="varVy">垂直速度 vy：0</div>
+        </div>
+      </section>
+
+      <!-- 右側：物理參數調整與邏輯說明 -->
+      <div>
+        <section class="panel">
+          <h2>🎛️ 調整運動引擎參數</h2>
+
+          <div class="slider-row">
+            <label><span>跳躍初速（起跳力道）</span><span id="jumpVal">13</span></label>
+            <input id="jumpSlider" type="range" min="7" max="20" step="1" value="13" />
+          </div>
+
+          <div class="slider-row">
+            <label><span>重力加速度（下落拉扯）</span><span id="gravVal">0.7</span></label>
+            <input id="gravSlider" type="range" min="0.2" max="1.6" step="0.1" value="0.7" />
+          </div>
+
+          <div class="slider-row">
+            <label><span>水平移動速度（vx）</span><span id="speedVal">5</span></label>
+            <input id="speedSlider" type="range" min="2" max="10" step="1" value="5" />
+          </div>
+
+          <div class="logic-note">
+            <strong>🧩 Scratch 運動引擎核心邏輯</strong>
+            <ul>
+              <li><strong>起跳瞬間</strong>：當在地面上按下跳躍鍵，把 <code>vy</code> 設為正值（往上跳）。</li>
+              <li><strong>每一幀更新</strong>：角色 <code>y</code> 加上 <code>vy</code>，接著 <code>vy</code> 減去「重力」（讓上升慢慢變慢、下降慢慢變快）。</li>
+              <li><strong>著地判定</strong>：碰到地面或平台上方時，將 <code>vy</code> 歸零並把角色放在表面上，避免穿底。</li>
+            </ul>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <footer class="site-footer">
+      <div><strong>龍安國小</strong>｜UNIT 10 運動引擎與跳躍物理</div>
+      <div>創作者：<strong>龍安資訊黃詠澂老師</strong></div>
+    </footer>
+  </div>
+
+  <script>
+    const SCHOOL_LOGO_URL = "./longan-logo.png";
+
+    const canvas = document.getElementById("engineCanvas");
+    const ctx = canvas.getContext("2d");
+
+    const GROUND_Y = 310;
+    const PLATFORMS = [
+      { x: 95, y: 235, w: 110, h: 14 },
+      { x: 280, y: 185, w: 120, h: 14 }
+    ];
+
+    const player = {
+      x: 80,
+      y: GROUND_Y - 28,
+      w: 28,
+      h: 28,
+      vx: 0,
+      vy: 0,
+      onGround: true
+    };
+
+    const keys = { left: false, right: false };
+
+    function initLogo() {
+      const box = document.getElementById("logoBox");
+      if (!box || !SCHOOL_LOGO_URL) return;
+      const img = document.createElement("img");
+      img.src = SCHOOL_LOGO_URL;
+      img.alt = "龍安國小 LOGO";
+      img.onerror = () => img.remove();
+      box.innerHTML = "";
+      box.appendChild(img);
+    }
+
+    function getParams() {
+      return {
+        jumpPower: Number(document.getElementById("jumpSlider").value),
+        gravity: Number(document.getElementById("gravSlider").value),
+        moveSpeed: Number(document.getElementById("speedSlider").value)
+      };
+    }
+
+    function triggerJump() {
+      const { jumpPower } = getParams();
+      if (player.onGround) {
+        player.vy = -jumpPower;
+        player.onGround = false;
+      }
+    }
+
+    function resetPlayer() {
+      player.x = 80;
+      player.y = GROUND_Y - player.h;
+      player.vx = 0;
+      player.vy = 0;
+      player.onGround = true;
+    }
+
+    function update() {
+      const { gravity, moveSpeed } = getParams();
+
+      let dir = 0;
+      if (keys.left) dir -= 1;
+      if (keys.right) dir += 1;
+      player.vx = dir * moveSpeed;
+
+      const prevBottom = player.y + player.h;
+      player.x += player.vx;
+      player.x = Math.max(10, Math.min(canvas.width - player.w - 10, player.x));
+
+      player.vy += gravity;
+      player.y += player.vy;
+      player.onGround = false;
+
+      // 平台著地（僅由上方往下落時踩上）
+      if (player.vy >= 0) {
+        for (const p of PLATFORMS) {
+          const overlapX = player.x + player.w > p.x && player.x < p.x + p.w;
+          const newBottom = player.y + player.h;
+          if (overlapX && prevBottom <= p.y + 6 && newBottom >= p.y) {
+            player.y = p.y - player.h;
+            player.vy = 0;
+            player.onGround = true;
+          }
+        }
+      }
+
+      // 地面著地
+      if (player.y + player.h >= GROUND_Y) {
+        player.y = GROUND_Y - player.h;
+        player.vy = 0;
+        player.onGround = true;
+      }
+
+      // 換算成 Scratch 舞台坐標（中心 0, 0）顯示
+      const scratchX = Math.round(player.x + player.w / 2 - canvas.width / 2);
+      const scratchY = Math.round(canvas.height / 2 - (player.y + player.h / 2));
+      const scratchVy = Math.round(-player.vy * 10) / 10;
+
+      document.getElementById("varX").textContent = `x 坐標：${scratchX}`;
+      document.getElementById("varY").textContent = `y 坐標：${scratchY}`;
+      document.getElementById("varVy").textContent = `垂直速度 vy：${scratchVy}`;
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // 天空與地面
+      ctx.fillStyle = "#E0F2FE";
+      ctx.fillRect(0, 0, canvas.width, GROUND_Y);
+
+      ctx.fillStyle = "#86EFAC";
+      ctx.fillRect(0, GROUND_Y, canvas.width, canvas.height - GROUND_Y);
+      ctx.strokeStyle = "#18181B";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(0, GROUND_Y);
+      ctx.lineTo(canvas.width, GROUND_Y);
+      ctx.stroke();
+
+      // 平台
+      for (const p of PLATFORMS) {
+        ctx.fillStyle = "#FACC15";
+        ctx.fillRect(p.x, p.y, p.w, p.h);
+        ctx.strokeRect(p.x, p.y, p.w, p.h);
+      }
+
+      // 角色
+      ctx.fillStyle = "#FB923C";
+      ctx.fillRect(player.x, player.y, player.w, player.h);
+      ctx.strokeRect(player.x, player.y, player.w, player.h);
+    }
+
+    function loop() {
+      update();
+      draw();
+      requestAnimationFrame(loop);
+    }
+
+    document.getElementById("jumpSlider").addEventListener("input", (e) => {
+      document.getElementById("jumpVal").textContent = e.target.value;
+    });
+    document.getElementById("gravSlider").addEventListener("input", (e) => {
+      document.getElementById("gravVal").textContent = e.target.value;
+    });
+    document.getElementById("speedSlider").addEventListener("input", (e) => {
+      document.getElementById("speedVal").textContent = e.target.value;
+    });
+
+    document.getElementById("jumpBtn").addEventListener("click", triggerJump);
+    document.getElementById("resetPosBtn").addEventListener("click", resetPlayer);
+
+    const leftBtn = document.getElementById("leftBtn");
+    const rightBtn = document.getElementById("rightBtn");
+    leftBtn.addEventListener("pointerdown", () => { keys.left = true; });
+    leftBtn.addEventListener("pointerup", () => { keys.left = false; });
+    leftBtn.addEventListener("pointerleave", () => { keys.left = false; });
+    rightBtn.addEventListener("pointerdown", () => { keys.right = true; });
+    rightBtn.addEventListener("pointerup", () => { keys.right = false; });
+    rightBtn.addEventListener("pointerleave", () => { keys.right = false; });
+
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft") keys.left = true;
+      if (e.key === "ArrowRight") keys.right = true;
+      if (e.key === " " || e.key === "ArrowUp") {
+        e.preventDefault();
+        triggerJump();
+      }
+    });
+
+    window.addEventListener("keyup", (e) => {
+      if (e.key === "ArrowLeft") keys.left = false;
+      if (e.key === "ArrowRight") keys.right = false;
+    });
+
+    initLogo();
+    loop();
+  </script>
+</body>
+</html>
